@@ -442,12 +442,12 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(ex.every(w => !coreIt.has(w.it) && !danteIt.has(w.it)), 'excluded: not core and not in the pack');
   // service worker precaches every file the page loads
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  ok(/const CACHE = 'italiano1500-v24'/.test(sw), 'sw: cache name');
+  ok(/const CACHE = 'italiano1500-v25'/.test(sw), 'sw: cache name');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   const ui = fs.readFileSync(path.join(root, 'core/ui.js'), 'utf8');
   const lessons = fs.readFileSync(path.join(root, 'lang/it/lessons.js'), 'utf8');
-  ok(/const VERSION = 'v24'/.test(app), 'app version v24');
+  ok(/const VERSION = 'v25'/.test(app), 'app version v25');
   const packsJs = fs.readFileSync(path.join(root, 'core/packs.js'), 'utf8');
   ok(/Modern Italian \+ Dante: Inferno/.test(packsJs) && /label: 'Modern Italian'/.test(packsJs), 'pack labels');
   ok(/Dante: Inferno adds words from the poem/.test(app), 'how it works names Dante: Inferno');
@@ -488,7 +488,11 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(/The core word list is always included\. One added pack can be on at a time\./.test(about), 'pack helper');
   ok(about.indexOf('id="pack"') < about.indexOf('New words per day') && about.indexOf('New words per day') > 0, 'pack select is first in Settings');
   ok(/Export progress/.test(about) && !/location\.reload/.test(about), 'export label; pack switch does not reload');
-  const aboutOrder = ['>Settings<', 'Your progress', 'How it works', 'Word packs', 'Sources &amp; credits'].map(s => about.indexOf(s));
+  const aboutOrder = ['>Settings<', 'Your progress', 'How it works', 'Word packs', 'Your privacy', 'Sources &amp; credits'].map(s => about.indexOf(s));
+  ok(/Italiano 1500 has no accounts, ads, or tracking\. Your progress is saved only on this device and never leaves it\. The optional feedback form below is run by Google Forms\./.test(about), 'privacy note');
+  ok(/target="_blank" rel="noopener">Send feedback or report a mistake<\/a>/.test(about) && /https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQLScf3Tjl_imDAjzyN4wqziyCnQGW7e4EgbsVOiY2AWA9qiSMqg\/viewform/.test(about), 'feedback form link');
+  ok(about.indexOf('Your privacy') < about.indexOf('Send feedback') && about.indexOf('Send feedback') < about.indexOf('Sources &amp; credits'), 'feedback link sits under the privacy note');
+  ok(/Free for personal and classroom use\./.test(about) && about.indexOf('Free for personal and classroom use.') < about.indexOf('<b>Word list:</b>'), 'classroom line leads the credits');
   ok(aboutOrder.every((n, i) => n >= 0 && (i === 0 || n > aboutOrder[i - 1])), 'about section order');
   const quiz = app.slice(app.indexOf('function renderQuiz'), app.indexOf('function renderList'));
   ok(/Quick quiz · 10 questions/.test(quiz) && /Quiz results don’t change your review schedule/.test(quiz) && !/save\(/.test(quiz) && !/SRS\.answer/.test(quiz), 'quick quiz is off the schedule');

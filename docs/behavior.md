@@ -46,7 +46,9 @@ Search Italian or English. Filter by type, including Articles (*il*, *un*, and t
 
 ## Settings
 
-The tab subtitle is “About & settings.” The page is Settings, then Your progress (Export progress, Import, Reset), then How it works, Word packs, and credits.
+The tab subtitle is “About & settings.” The page is Settings, then Your progress (Export progress, Import, Reset), then How it works, Word packs, Your privacy, and credits.
+
+Your privacy says the app has no accounts, ads, or tracking, and that progress stays on this device. Under that note is “Send feedback or report a mistake,” which opens a Google Form in a new tab. The form is run by Google. The credits card starts with “Free for personal and classroom use.”
 
 Settings starts with a Pack menu, then “New words per day,” then the accent switch. Under the menu: “The core word list is always included. One added pack can be on at a time.”
 
