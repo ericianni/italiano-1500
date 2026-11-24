@@ -442,12 +442,12 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(ex.every(w => !coreIt.has(w.it) && !danteIt.has(w.it)), 'excluded: not core and not in the pack');
   // service worker precaches every file the page loads
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  ok(/const CACHE = 'italiano1500-v23'/.test(sw), 'sw: cache name');
+  ok(/const CACHE = 'italiano1500-v24'/.test(sw), 'sw: cache name');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   const ui = fs.readFileSync(path.join(root, 'core/ui.js'), 'utf8');
   const lessons = fs.readFileSync(path.join(root, 'lang/it/lessons.js'), 'utf8');
-  ok(/const VERSION = 'v23'/.test(app), 'app version v23');
+  ok(/const VERSION = 'v24'/.test(app), 'app version v24');
   const packsJs = fs.readFileSync(path.join(root, 'core/packs.js'), 'utf8');
   ok(/Modern Italian \+ Dante: Inferno/.test(packsJs) && /label: 'Modern Italian'/.test(packsJs), 'pack labels');
   ok(/Dante: Inferno adds words from the poem/.test(app), 'how it works names Dante: Inferno');
@@ -502,6 +502,7 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(/margin:0 0 8px;padding:8px 0/.test(css) && /\.ovbody \.jump\{top:-8px;margin:-8px -16px 8px/.test(css), 'jump stays inside the card; overlay jump still bleeds');
   ok(/Back to drill ✕/.test(ui), 'overlay closes with Back to drill');
   ok(/class="lfilters"/.test(app) && /\.lfilters\{display:flex;flex-direction:column/.test(css), 'word filters stack');
+  ok(/min-width:720px\) and \(max-width:1179px\)/.test(css) && /grid-template-areas:"nav nav nav"/.test(css), 'tablet top tab bar from 720px');
   ok(/min-width:1180px/.test(css) && /grid-template-columns:188px minmax\(0,760px\)/.test(css) && /#ll\.list\{display:grid/.test(css), 'wide sidebar and two-column lists');
   ok(/<span class="muted">›<\/span>/.test(app), 'lesson rows have a chevron');
   ok(/Stop whenever you like — every answer is saved\./.test(app) && /Stop — progress is saved/.test(app), 'stop copy uses an em dash');

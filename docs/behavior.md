@@ -73,7 +73,7 @@ Lemmas that occur once or twice, and are not in the core list, are written out i
 
 The site is a PWA. A service worker precaches the app, including the Dante pack files, so it opens with no network. The cache name changes when the app changes, and the new copy takes over on the next open. The live site is https://ericianni.github.io/italiano-1500/.
 
-On a wide screen (1180px and up) the tabs sit in a left sidebar, and the cheat sheet and the word list use two columns. The phone layout is unchanged below that.
+On a wide screen the layout matches Latin 1400. From 720px the tabs move to a bar across the top. From 1180px they sit in a left sidebar, and the cheat sheet and the word list use two columns. Below 720px the phone layout is unchanged.
 
 ## Android
 
@@ -87,7 +87,7 @@ The layout, daily counters, Pack menu, Quick quiz, And…? placement, and the 11
 
 **Dante: Inferno.** This is the added pack. It adds Inferno lemmas and names, a reading for each canto with a prose-order line, and a By canto sort. While it is on, the Descent theme is on: parchment, a dark header, a moderate ember glow, and the Inferno tab icons. New Dante words come after the core list. They are not woven into the day’s new words the way Church Latin words are.
 
-**Look.** The wordmark stays “Italiano 1500,” in Georgia and green. Dark mode follows the system setting. Latin stays on its own light theme. The phone layout stays in place until 1180px. From 720px, Latin also uses a top tab bar.
+**Look.** The wordmark stays “Italiano 1500,” in Georgia and green. Dark mode follows the system setting. Latin stays on its own light theme. There is no frame around the page. The Dante header is a bar, and its contents sit below the screen’s safe area.
 
 ## Known gaps
 

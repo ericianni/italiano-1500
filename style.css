@@ -164,6 +164,23 @@ body.theme-descent .en-line{color:#1f1612}
   .lfilters{flex-direction:row}
   .lfilters select{flex:1 1 0;width:auto}
 }
+@media (min-width:720px) and (max-width:1179px){
+  body{display:grid;grid-template-columns:1fr minmax(0,680px) 1fr;grid-template-areas:"nav nav nav" ". header ." ". main .";padding:0 0 28px;font-size:17.5px}
+  .top{grid-area:header;padding-left:4px;padding-right:4px}
+  main{grid-area:main;max-width:none;width:100%;padding-left:4px;padding-right:4px}
+  .tabs{grid-area:nav;position:sticky;top:0;bottom:auto;display:flex;justify-content:center;gap:2px;width:100%;background:var(--bg);border-top:0;border-bottom:1px solid var(--line);padding:0;z-index:6}
+  .tabs button{flex-direction:row;gap:6px;padding:11px 12px;font-size:.84rem;white-space:nowrap}
+  .tabs button span{font-size:1.05rem}
+  .top h1{font-size:1.7rem}
+  button.big{display:block;max-width:440px;margin-left:auto;margin-right:auto}
+  .lhead{top:48px}
+  .ovbody{max-width:680px}
+  #overlay{z-index:50}
+  body.theme-descent .tabs{background:var(--bg);border-top:0;border-bottom:1px solid var(--line)}
+  body.theme-descent .tabs button{font-size:.84rem;white-space:nowrap;flex-direction:row;line-height:1.2;padding:11px 12px;color:var(--muted)}
+  body.theme-descent .tabs button.on{color:var(--accent);text-shadow:none}
+  body.theme-descent .top h1{font-size:1.5rem}
+}
 @media (min-width:1180px){
   body{display:grid;grid-template-columns:188px minmax(0,760px);column-gap:32px;justify-content:center;align-items:start;padding:22px 28px 48px;font-size:18px}
   .top{grid-column:2;grid-row:1;padding:6px 8px 0}
