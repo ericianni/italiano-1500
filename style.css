@@ -1,5 +1,8 @@
 :root{--bg:#faf7f2;--card:#fff;--ink:#1f1b16;--muted:#776e64;--line:#e6dfd4;--accent:#2e6b3a;--accent-ink:#fff;--good:#2e7d32;--bad:#c62828;--hard:#b26a00;--easy:#1565c0;--soft:#f1ebe2}
-@media (prefers-color-scheme:dark){:root{--bg:#15130f;--card:#201d18;--ink:#eee8de;--muted:#a59b8e;--line:#352f27;--accent:#7cc48a;--accent-ink:#0f1a11;--good:#66bb6a;--bad:#ef6c6c;--hard:#f0a540;--easy:#64a8f0;--soft:#2a261f}}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+/* Espresso, the core dark look. Same values as the old system-dark block. Dante does not use these. */
+html[data-theme="dark"][data-pack="core"]{--bg:#15130f;--card:#201d18;--ink:#eee8de;--muted:#a59b8e;--line:#352f27;--accent:#7cc48a;--accent-ink:#0f1a11;--good:#66bb6a;--bad:#ef6c6c;--hard:#f0a540;--easy:#64a8f0;--soft:#2a261f;background:var(--bg);color:var(--ink)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -28,7 +31,7 @@ button:disabled{opacity:.45}
 .sentline{line-height:1.55}
 .sgloss{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:.68rem;color:var(--muted);margin-left:.12em;font-weight:400}
 .stok.hl{background:#f6e7b8;border-radius:.15em;padding:0 .08em}
-@media (prefers-color-scheme:dark){.stok.hl{background:#4a3f1e}}
+html[data-theme="dark"] .stok.hl{background:#4a3f1e}
 .english{font-size:1.2rem;margin:.35rem 0}
 .answer{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
 .pill{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);margin-right:4px}
@@ -205,3 +208,41 @@ body.theme-descent .en-line{color:#1f1612}
   body.theme-descent .tabs button{font-size:.98rem;white-space:nowrap;flex-direction:row;justify-content:flex-start;line-height:1.2;padding:11px 14px;color:var(--muted)}
   body.theme-descent .tabs button.on{color:var(--accent);background:var(--soft);text-shadow:none}
 }
+
+/* Dark looks. Auto is resolved to data-theme before paint. Espresso is the core dark palette above. */
+html[data-theme="dark"] .opts button.right,
+html[data-theme="dark"] .opts button.wrong,
+html[data-theme="dark"] .idc button.right,
+html[data-theme="dark"] .idc button.wrong,
+html[data-theme="dark"] .lck.on{color:var(--accent-ink)}
+html[data-theme="light"][data-pack="dante"]{background:#f3eadc}
+html[data-theme="dark"][data-pack="dante"]{background:#120c0a;color:#f8efe4}
+body.theme-descent.dark-inferno{
+  color-scheme:dark;
+  --bg:#120c0a;--card:#1c1410;--ink:#f8efe4;--muted:#d0b4a0;--line:#4a3024;
+  --accent:#f08a58;--accent-ink:#1a0c08;--good:#e09070;--bad:#f08078;
+  --hard:#f0b15a;--easy:#7aaff0;--soft:#2a1c16;
+  background:#120c0a;color:#f8efe4;
+}
+body.theme-descent.dark-inferno .top{
+  background:radial-gradient(90% 70% at 50% 118%,rgba(255,160,70,.45) 0%,rgba(240,122,58,.22) 28%,rgba(194,65,12,.10) 55%,transparent 72%),linear-gradient(180deg,#1a0e0a 0%,#1c0e0a 62%,#24100c 100%);
+  color:#f8efe4;
+  box-shadow:inset 0 -3px 0 #c2410c,inset 0 -14px 22px rgba(240,122,58,.28);
+}
+body.theme-descent.dark-inferno .top h1{color:#f8efe4}
+body.theme-descent.dark-inferno .top .muted{color:#f0d4c0}
+body.theme-descent.dark-inferno .circle-lab{color:#f0a060}
+body.theme-descent.dark-inferno .card{border-color:#5a3828;box-shadow:0 0 0 1px rgba(194,65,12,.18),0 0 22px rgba(240,122,58,.18),0 2px 8px rgba(0,0,0,.35)}
+body.theme-descent.dark-inferno .bar{background:#3a2418}
+body.theme-descent.dark-inferno .bar i{background:linear-gradient(90deg,#c2410c,#f07a3a 70%,#ffb060);box-shadow:0 0 8px 2px rgba(240,122,58,.55)}
+body.theme-descent.dark-inferno .tabs{background:#1a1210;border-top-color:#4a3024;border-color:#4a3024}
+body.theme-descent.dark-inferno .tabs button{color:#d0b4a0}
+body.theme-descent.dark-inferno .tabs button.on{color:#f08a58;background:transparent;text-shadow:0 0 12px rgba(240,122,58,.45)}
+body.theme-descent.dark-inferno .pack-badge{color:#f8efe4;background:#2a1810;border-color:#c2410c}
+body.theme-descent.dark-inferno .ico-laurel{color:#f08a58}
+body.theme-descent.dark-inferno .prose{background:#221610;border-color:#4a3024;border-left-color:#c2410c}
+body.theme-descent.dark-inferno .prose-label{color:#f08a58}
+body.theme-descent.dark-inferno .prose p,
+body.theme-descent.dark-inferno .en-line{color:#f8efe4}
+body.theme-descent.dark-inferno .gate-inscr{color:#f0a060}
+body.theme-descent.dark-inferno .stok.hl{background:#4a3f1e}

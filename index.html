@@ -6,6 +6,24 @@
 <title>Italiano 1500</title>
 <meta name="description" content="Learn the 1,500 most common Italian words with spaced repetition, plus verb, article and agreement drills. Free, offline, no account.">
 <meta name="theme-color" content="#2e6b3a">
+<script>
+(function () {
+  var appearance = 'auto', pack = 'core';
+  try {
+    var s = JSON.parse(localStorage.getItem('italiano1500.v1'));
+    if (s && s.set) {
+      if (s.set.appearance === 'light' || s.set.appearance === 'dark') appearance = s.set.appearance;
+      if (s.set.pack === 'dante') pack = 'dante';
+    }
+  } catch (e) {}
+  var dark = appearance === 'dark' || (appearance === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  var root = document.documentElement;
+  root.setAttribute('data-appearance', appearance);
+  root.setAttribute('data-theme', dark ? 'dark' : 'light');
+  root.setAttribute('data-pack', pack);
+  root.style.colorScheme = dark ? 'dark' : 'light';
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

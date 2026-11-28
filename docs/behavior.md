@@ -48,11 +48,13 @@ Search Italian or English. Filter by type, including Articles (*il*, *un*, and t
 
 The tab subtitle is “About & settings.” The page is Settings, then Your progress (Export progress, Import, Reset), then How it works, Word packs, Your privacy, and credits.
 
-Your progress is stored only on this device. Export a copy to back it up or move it to another device. The file is named italiano1500-progress-YYYY-MM-DD.json and is marked as an Italiano 1500 export. If the device can share a file, Export opens the share sheet with a .txt copy of that same file. Otherwise it downloads the .json file. A cancelled or failed share downloads the file instead. Import accepts .json and .txt. It replaces the progress on this device only after you confirm, and only if the file is an Italiano 1500 export with cards. A Latin file, a file with no app name, or a file that is not progress is turned away. Reset erases progress and forgets the date of the last saved copy. When a copy is recent, the card shows “Last saved copy:” and the date. After 14 days, or if you have progress and have never saved a copy, it asks you to export one. On the web, under the buttons, a short note explains how to add the app to the home screen. The installed Android app hides that note. After the word list loads, the app asks the browser to keep the saved data. There is no extra message for that.
+Your progress is stored only on this device. Export a copy to back it up or move it to another device. The file is named italiano1500-progress-YYYY-MM-DD.json and is marked as an Italiano 1500 export. The date is the calendar day on this device, not UTC. If the device can share a file, Export opens the share sheet with a .txt copy of that same file. Otherwise it downloads the .json file. A cancelled or failed share downloads the file instead. Import accepts .json and .txt. It replaces the progress on this device only after you confirm, and only if the file is an Italiano 1500 export with cards. A Latin file, a file with no app name, or a file that is not progress is turned away. Reset erases progress and forgets the date of the last saved copy. When a copy is recent, the card shows “Last saved copy:” and the date. After 14 days, or if you have progress and have never saved a copy, it asks you to export one. On the web, under the buttons, a short note explains how to add the app to the home screen. The installed Android app hides that note. After the word list loads, the app asks the browser to keep the saved data. There is no extra message for that.
 
 Your privacy says the app has no accounts, ads, or tracking. Progress stays on this device and leaves only if you export or share a copy. Under that note is “Send feedback or report a mistake,” which opens a Google Form in a new tab. The form is run by Google. The credits card starts with “Free for personal and classroom use.”
 
-Settings starts with a Pack menu, then “New words per day,” then the accent switch. Under the menu: “The core word list is always included. One added pack can be on at a time.”
+Settings starts with a Pack menu, then “New words per day,” then the accent switch, then Appearance. Under the pack menu: “The core word list is always included. One added pack can be on at a time.”
+
+Appearance is Auto, Light, or Dark. Auto is the default and follows the device. Light keeps the parchment or the ordinary page. Dark uses Espresso for the core list and Inferno night while Dante is on. The choice is saved with the rest of the settings, including in an exported copy. The browser bar color changes with the look. Right and wrong answers that fill a button use dark ink in a dark look, so the words stay readable.
 
 **Pack** is one choice, not a switch per pack:
 
@@ -91,7 +93,7 @@ The layout, daily counters, Pack menu, Quick quiz, And…? placement, and the 11
 
 **Dante: Inferno.** This is the added pack. It adds Inferno lemmas and names, a reading for each canto with a prose-order line, and a By canto sort. While it is on, the Descent theme is on: parchment, a dark header, a moderate ember glow, and the Inferno tab icons. New Dante words come after the core list. They are not woven into the day’s new words the way Church Latin words are.
 
-**Look.** The wordmark stays “Italiano 1500,” in Georgia and green. Dark mode follows the system setting. Latin stays on its own light theme. There is no frame around the page. The Dante header is a bar, and its contents sit below the screen’s safe area.
+**Look.** The wordmark stays “Italiano 1500,” in Georgia and green. Both apps have Appearance: Auto, Light, or Dark. The Italian dark looks are Espresso for the core list and Inferno night for Dante. There is no frame around the page. The Dante header is a bar, and its contents sit below the screen’s safe area.
 
 ## Known gaps
 

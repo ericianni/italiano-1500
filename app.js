@@ -5,7 +5,7 @@
   const { $, $$, esc, shuffle } = UI;
   const M = window.ItMorph, D = window.ItDrills, LS = window.LESSONS;
   const KEY = 'italiano1500.v1';
-  const VERSION = 'v26';
+  const VERSION = 'v27';
   const store = Store.create(KEY, fix);
   const DAILY_DRILLS = 20, SESSION_MAX = 30, WEAK_N = 12, WEAK_MAX = 0.85;
   const ACC_KEYS = ['à', 'è', 'é', 'ì', 'ò', 'ù', '’'];
@@ -19,7 +19,8 @@
   function fix(s) {
     s = s || {};
     s.v = 1; s.cards = s.cards || {}; s.lessons = s.lessons || {}; s.dst = s.dst || {}; s.ds = s.ds || { w: {} }; s.ds.w = s.ds.w || {}; s.dq = s.dq || 0;
-    s.set = Object.assign({ newPerDay: 10, strict: true, dlen: 10, dmode: 'type', andMore: true }, s.set || {});
+    s.set = Object.assign({ newPerDay: 10, strict: true, dlen: 10, dmode: 'type', andMore: true, appearance: 'auto' }, s.set || {});
+    s.set.appearance = s.set.appearance === 'light' || s.set.appearance === 'dark' ? s.set.appearance : 'auto';
     const df = s.set.df || {}; s.set.df = {};
     for (const g of Object.keys(D.DF)) s.set.df[g] = Array.isArray(df[g]) ? df[g].filter(x => D.DF[g].includes(x)) : D.DF[g].slice();
     // Sentences in drills. Off until the learner turns them on. Not chip lists: three settings only.
@@ -844,6 +845,20 @@
   }
 
   // ---------- about ----------
+  function applyAppearance() {
+    const choice = S && S.set && (S.set.appearance === 'light' || S.set.appearance === 'dark') ? S.set.appearance : 'auto';
+    const dark = Store.resolvedTheme(choice, matchMedia('(prefers-color-scheme: dark)').matches) === 'dark';
+    const dante = (S.packs || []).indexOf('dante') >= 0;
+    const root = document.documentElement;
+    root.dataset.appearance = choice;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.dataset.pack = dante ? 'dante' : 'core';
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    document.body.classList.toggle('dark-espresso', dark && !dante);
+    document.body.classList.toggle('dark-inferno', dark && dante);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', Store.themeColor(dark, dante));
+  }
   function backupNote() {
     const line = Store.backupLine(Store.readBackup(localStorage, KEY), Store.isoDay(), Store.hasProgress(S));
     return line ? `<p class="small muted">${esc(line)}</p>` : '';
@@ -856,7 +871,8 @@
       <p class="small muted">The core word list is always included. One added pack can be on at a time.</p>
       <div class="small muted chiph">New words per day</div>${UI.seg('snew', [[5, '5'], [10, '10'], [20, '20']], S.set.newPerDay)}
       <div class="small muted chiph">Typed answers</div>${UI.seg('sacc', [['1', 'Accents count'], ['0', 'Accents optional']], S.set.strict ? '1' : '0')}
-      <p class="small muted">With <b>Accents count</b>, <i>citta</i> for <i>città</i> is marked wrong. You can still tap Count as correct.</p></div>
+      <p class="small muted">With <b>Accents count</b>, <i>citta</i> for <i>città</i> is marked wrong. You can still tap Count as correct.</p>
+      <div class="small muted chiph">Appearance</div>${UI.seg('slook', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], S.set.appearance)}</div>
       <div class="card"><h2 style="margin-top:0">Your progress</h2><p class="small muted" style="margin-top:0">Progress is stored only on this device. Export a copy to back it up or move it to another device.</p>
       ${backupNote()}
       <div class="row wrap"><button class="grow" id="exp">Export progress</button><button class="grow" id="imp">Import</button><button class="grow" id="rst">Reset</button></div>
@@ -882,6 +898,7 @@
     $('#pack').onchange = () => { applyPack($('#pack').value); };
     $$('#snew button').forEach(b => b.onclick = () => { S.set.newPerDay = +b.dataset.v; save(); renderAbout(); });
     $$('#sacc button').forEach(b => b.onclick = () => { S.set.strict = b.dataset.v === '1'; save(); renderAbout(); });
+    $$('#slook button').forEach(b => b.onclick = () => { S.set.appearance = b.dataset.v; save(); applyAppearance(); renderAbout(); });
     $('#exp').onclick = () => {
       const name = Store.fileName('italiano1500');
       Store.deliver(store.exportText(S), name, navigator, UI.download).then(() => {
@@ -917,6 +934,7 @@
     PACKS = r.packs; W = r.words.sort((a, b) => (a.pack === 'core' ? 0 : 1) - (b.pack === 'core' ? 0 : 1) || a.rank - b.rank);
     indexWords();
     document.body.classList.toggle('theme-descent', (S.packs || []).indexOf('dante') >= 0);
+    applyAppearance();
     CTX = { agrNouns: D.agrNouns(W) }; UALL = D.buildUnits(W, D.DF); rebuild();
     return true;
   }
@@ -941,6 +959,8 @@
     catch (e) { V().innerHTML = `<div class="card"><p class="no">Couldn’t load the word list.</p><p class="small muted">${esc(e.message)}</p></div>`; return; }
     $$('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
     setTab(location.hash.slice(1) || 'today');
+    applyAppearance();
+    try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if ((S.set.appearance || 'auto') === 'auto') applyAppearance(); }); } catch (e) {}
     Store.askPersist(navigator);
     window.__it1500 = { get S() { return S; }, get test() { return TEST; }, get W() { return W; }, U: () => U, get UALL() { return UALL; }, setTab, startDrills, startCards, openLesson, openSheet, enterTest, loadSentences, applyPack };   // for tests
   }
