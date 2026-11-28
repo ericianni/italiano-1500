@@ -385,13 +385,61 @@ ok(DANTE_L.every(l => l.read) && LESSONS.every(l => !String(l.id).startsWith('d-
   eq(seenQ.length, 5, 'drillsession: one re-ask per miss'); ok(seenQ.includes('redo'), 'drillsession: miss re-asked with another word'); eq(Q.done, Q.total, 'drillsession: progress adds up');
 }
 // ---------- core: store + packs ----------
+let shareTests = Promise.resolve();
 {
   const mem = { d: {}, getItem(k) { return this.d[k] || null; }, setItem(k, v) { this.d[k] = v; } };
   const s = Store.create('t.v1', x => Object.assign({ cards: {} }, x), mem);
   s.save({ cards: { 'r:a': { box: 2, due: 9 } } }); eq(s.load().cards['r:a'].box, 2, 'store: round trip');
-  const txt = s.exportText(s.load()); eq(s.importText(txt).cards['r:a'].due, 9, 'store: export/import');
+  const txt = s.exportText(s.load());
+  const payload = JSON.parse(txt);
+  eq(payload.app, 't.v1', 'store: export stamps app');
+  ok(/^\d{4}-\d{2}-\d{2}T/.test(payload.exported), 'store: export stamps exported');
+  ok(!('exported' in s.load()), 'store: exported is not live state');
+  eq(s.importText(txt).cards['r:a'].due, 9, 'store: export/import');
+  const again = JSON.parse(s.exportText(s.importText(txt)));
+  eq(again.cards['r:a'].due, 9, 'store: round trip keeps cards');
+  eq(again.app, 't.v1', 'store: round trip keeps the app field on the file');
   let threw = false; try { s.importText('{"x":1}'); } catch (e) { threw = true; } ok(threw, 'store: rejects foreign files');
+  threw = false; try { s.importText('not json'); } catch (e) { threw = true; } ok(threw, 'store: rejects garbage');
+  threw = false; try { s.importText('{"cards":1}'); } catch (e) { threw = true; } ok(threw, 'store: rejects a file with no cards object');
+  threw = false; try { s.importText('{"cards":{}}'); } catch (e) { threw = true; } ok(threw, 'store: rejects a missing app field');
+  threw = false; try { s.importText('{"app":"latin1400.v1","cards":{"r:a":{"box":1}}}'); } catch (e) { threw = true; } ok(threw, 'store: rejects a Latin export');
   threw = false; try { Store.create('other.v1', x => x, mem).importText(txt); } catch (e) { threw = true; } ok(threw, 'store: rejects other app exports');
+  const legacy = Store.importObj('{"cards":{"r:a":{"due":3}}}', 'latin1400.v1', true);
+  eq(legacy.cards['r:a'].due, 3, 'store: Latin still accepts a legacy file with no app field');
+  threw = false; try { Store.importObj('{"cards":{"r:a":{"due":3}}}', 'italiano1500.v1', false); } catch (e) { threw = true; } ok(threw, 'store: Italian rejects a missing app field');
+  const before = { cards: { 'r:a': { due: 1 } } };
+  eq(Store.keepIfConfirmed(before, { cards: { 'r:b': { due: 2 } } }, false), before, 'store: cancelling confirm leaves state unchanged');
+  eq(Store.keepIfConfirmed(before, { cards: { 'r:b': { due: 2 } } }, true).cards['r:b'].due, 2, 'store: confirm replaces state');
+  const bak = { d: {}, getItem(k) { return this.d[k] || null; }, setItem(k, v) { this.d[k] = v; }, removeItem(k) { delete this.d[k]; } };
+  Store.rememberBackup(bak, 'italiano1500.v1', '2026-11-12');
+  eq(bak.getItem('italiano1500.v1.lastBackup'), '2026-11-12', 'store: lastBackup is a separate key');
+  ok(!txt.includes('lastBackup'), 'store: lastBackup stays out of the file');
+  Store.forgetBackup(bak, 'italiano1500.v1');
+  eq(bak.getItem('italiano1500.v1.lastBackup'), null, 'store: reset clears lastBackup');
+  eq(Store.longDate('2026-11-12'), 'November 12, 2026', 'store: US long date');
+  eq(Store.backupLine('2026-11-12', '2026-11-20', true), 'Last saved copy: November 12, 2026.', 'store: a recent copy shows the date');
+  ok(/It's been a while/.test(Store.backupLine('2026-11-01', '2026-11-15', true)), 'store: 14 days asks for a new copy');
+  ok(/It's been a while/.test(Store.backupLine('', '2026-11-15', true)), 'store: progress with no copy asks for one');
+  eq(Store.backupLine('', '2026-11-15', false), '', 'store: a fresh start stays quiet');
+  const shared = [], downloaded = [];
+  const yes = { canShare: () => true, share: async () => { shared.push(1); } };
+  shareTests = (async () => {
+    eq(await Store.deliver('{"a":1}', 'italiano1500-progress-2026-11-28.json', yes, (n, t) => downloaded.push(n + t)), 'share', 'store: share when the sheet can take a file');
+    eq(downloaded.length, 0, 'store: a successful share does not also download');
+    eq(await Store.deliver('{"a":1}', 'italiano1500-progress-2026-11-28.json', { canShare: () => false, share: async () => {} }, n => downloaded.push(n)), 'download', 'store: download when share is unavailable');
+    eq(downloaded[0], 'italiano1500-progress-2026-11-28.json', 'store: download keeps the json name');
+    eq(await Store.deliver('x', 'italiano1500-progress-2026-11-28.json', { canShare: () => true, share: async () => { throw new Error('cancel'); } }, n => downloaded.push('fb:' + n)), 'download', 'store: a cancelled share falls back to download');
+  })();
+  eq(Store.importObj('{"app":"italiano1500.v1","cards":{"r:a":{"due":4}}}', 'italiano1500.v1', false).cards['r:a'].due, 4, 'store: a txt file is the same JSON');
+  let persisted = 0;
+  Store.askPersist({ storage: { persist: () => { persisted++; return Promise.resolve(true); } } });
+  eq(persisted, 1, 'store: persist is called');
+  Store.askPersist({});
+  Store.askPersist(null);
+  ok(true, 'store: boot works without the storage API');
+  eq(Store.homeTip(true), '', 'store: the home-screen tip is hidden in the app wrapper');
+  ok(/Add to Home Screen/.test(Store.homeTip(false)), 'store: the web tip names Add to Home Screen');
 }
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const mem = { d: {}, getItem(k) { return this.d[k] || null; }, setItem(k, v) { this.d[k] = v; } };
@@ -442,12 +490,12 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(ex.every(w => !coreIt.has(w.it) && !danteIt.has(w.it)), 'excluded: not core and not in the pack');
   // service worker precaches every file the page loads
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  ok(/const CACHE = 'italiano1500-v25'/.test(sw), 'sw: cache name');
+  ok(/const CACHE = 'italiano1500-v26'/.test(sw), 'sw: cache name');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   const ui = fs.readFileSync(path.join(root, 'core/ui.js'), 'utf8');
   const lessons = fs.readFileSync(path.join(root, 'lang/it/lessons.js'), 'utf8');
-  ok(/const VERSION = 'v25'/.test(app), 'app version v25');
+  ok(/const VERSION = 'v26'/.test(app), 'app version v26');
   const packsJs = fs.readFileSync(path.join(root, 'core/packs.js'), 'utf8');
   ok(/Modern Italian \+ Dante: Inferno/.test(packsJs) && /label: 'Modern Italian'/.test(packsJs), 'pack labels');
   ok(/Dante: Inferno adds words from the poem/.test(app), 'how it works names Dante: Inferno');
@@ -489,7 +537,8 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(about.indexOf('id="pack"') < about.indexOf('New words per day') && about.indexOf('New words per day') > 0, 'pack select is first in Settings');
   ok(/Export progress/.test(about) && !/location\.reload/.test(about), 'export label; pack switch does not reload');
   const aboutOrder = ['>Settings<', 'Your progress', 'How it works', 'Word packs', 'Your privacy', 'Sources &amp; credits'].map(s => about.indexOf(s));
-  ok(/Italiano 1500 has no accounts, ads, or tracking\. Your progress is saved only on this device and never leaves it\. The optional feedback form below is run by Google Forms\./.test(about), 'privacy note');
+  ok(/Italiano 1500 has no accounts, ads, or tracking\. Your progress is saved only on this device\. It leaves the device only if you export or share a copy\. The optional feedback form below is run by Google Forms\./.test(about), 'privacy note');
+  ok(/Export a copy to back it up or move it to another device\./.test(about) && /Store\.homeTip\(window\.Capacitor\)/.test(about) && /Store\.askPersist\(navigator\)/.test(app) && /accept="\.json,\.txt,application\/json,text\/plain"/.test(about), 'progress card, tip, and persist');
   ok(/target="_blank" rel="noopener">Send feedback or report a mistake<\/a>/.test(about) && /https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQLScf3Tjl_imDAjzyN4wqziyCnQGW7e4EgbsVOiY2AWA9qiSMqg\/viewform/.test(about), 'feedback form link');
   ok(about.indexOf('Your privacy') < about.indexOf('Send feedback') && about.indexOf('Send feedback') < about.indexOf('Sources &amp; credits'), 'feedback link sits under the privacy note');
   ok(/Free for personal and classroom use\./.test(about) && about.indexOf('Free for personal and classroom use.') < about.indexOf('<b>Word list:</b>'), 'classroom line leads the credits');
@@ -533,7 +582,7 @@ for (const it in SPOT) { const w = BY[it]; if (!w) { ok(false, 'spot: missing ' 
 
 require('./sentences.js')(eq, ok);
 
-pending.then(() => {
+Promise.all([pending, shareTests]).then(() => {
   console.log(fails.map(f => 'FAIL ' + f).join('\n'));
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

@@ -5,7 +5,7 @@
   const { $, $$, esc, shuffle } = UI;
   const M = window.ItMorph, D = window.ItDrills, LS = window.LESSONS;
   const KEY = 'italiano1500.v1';
-  const VERSION = 'v25';
+  const VERSION = 'v26';
   const store = Store.create(KEY, fix);
   const DAILY_DRILLS = 20, SESSION_MAX = 30, WEAK_N = 12, WEAK_MAX = 0.85;
   const ACC_KEYS = ['à', 'è', 'é', 'ì', 'ò', 'ù', '’'];
@@ -844,6 +844,10 @@
   }
 
   // ---------- about ----------
+  function backupNote() {
+    const line = Store.backupLine(Store.readBackup(localStorage, KEY), Store.isoDay(), Store.hasProgress(S));
+    return line ? `<p class="small muted">${esc(line)}</p>` : '';
+  }
   function renderAbout() {
     $('#sub').textContent = 'About & settings';
     const packs = PACKS.map(p => `<li><b>${esc((p.manifest && p.manifest.title) || p.id)}</b>${p.loaded ? ` · ${W.filter(w => w.pack === p.id).length} words` : ' · not loaded'}${p.manifest && p.manifest.desc ? `<div class="small muted">${esc(p.manifest.desc)}</div>` : ''}</li>`).join('');
@@ -853,8 +857,11 @@
       <div class="small muted chiph">New words per day</div>${UI.seg('snew', [[5, '5'], [10, '10'], [20, '20']], S.set.newPerDay)}
       <div class="small muted chiph">Typed answers</div>${UI.seg('sacc', [['1', 'Accents count'], ['0', 'Accents optional']], S.set.strict ? '1' : '0')}
       <p class="small muted">With <b>Accents count</b>, <i>citta</i> for <i>città</i> is marked wrong. You can still tap Count as correct.</p></div>
-      <div class="card"><h2 style="margin-top:0">Your progress</h2><p class="small muted" style="margin-top:0">Progress is stored only on this device. Export it to back up or move to another device.</p>
-      <div class="row wrap"><button class="grow" id="exp">Export progress</button><button class="grow" id="imp">Import</button><button class="grow" id="rst">Reset</button></div><input type="file" id="impf" accept=".json,application/json" hidden></div>
+      <div class="card"><h2 style="margin-top:0">Your progress</h2><p class="small muted" style="margin-top:0">Progress is stored only on this device. Export a copy to back it up or move it to another device.</p>
+      ${backupNote()}
+      <div class="row wrap"><button class="grow" id="exp">Export progress</button><button class="grow" id="imp">Import</button><button class="grow" id="rst">Reset</button></div>
+      <input type="file" id="impf" accept=".json,.txt,application/json,text/plain" hidden>
+      ${Store.homeTip(window.Capacitor) ? `<p class="small muted">${esc(Store.homeTip(window.Capacitor))}</p>` : ''}</div>
       <div class="card"><h2 style="margin-top:0">How it works</h2>
       <p class="small"><b>Cards:</b> learn a few new words a day and review what's due. Mark each one Right or Wrong. Right answers come back later and later; wrong ones come back soon.</p>
       <p class="small"><b>Learn:</b> short grammar lessons.</p>
@@ -865,7 +872,7 @@
       ${(S.packs || []).indexOf('dante') >= 0 ? '<p class="small">Dante: Inferno adds words from the poem, and a short reading for each canto.</p>' : ''}</div>
       <div class="card"><h2 style="margin-top:0">Word packs</h2><ul class="small" style="padding-left:18px">${packs}</ul><p class="small muted">Rome &amp; travel is planned.</p></div>
       <div class="card"><h2 style="margin-top:0">Your privacy</h2>
-      <p class="small">Italiano 1500 has no accounts, ads, or tracking. Your progress is saved only on this device and never leaves it. The optional feedback form below is run by Google Forms.</p>
+      <p class="small">Italiano 1500 has no accounts, ads, or tracking. Your progress is saved only on this device. It leaves the device only if you export or share a copy. The optional feedback form below is run by Google Forms.</p>
       <p class="small" style="margin-bottom:0"><a href="https://docs.google.com/forms/d/e/1FAIpQLScf3Tjl_imDAjzyN4wqziyCnQGW7e4EgbsVOiY2AWA9qiSMqg/viewform" target="_blank" rel="noopener">Send feedback or report a mistake</a></p></div>
       <div class="card"><h2 style="margin-top:0">Sources &amp; credits</h2>
       <p class="small">Free for personal and classroom use.</p>
@@ -875,12 +882,18 @@
     $('#pack').onchange = () => { applyPack($('#pack').value); };
     $$('#snew button').forEach(b => b.onclick = () => { S.set.newPerDay = +b.dataset.v; save(); renderAbout(); });
     $$('#sacc button').forEach(b => b.onclick = () => { S.set.strict = b.dataset.v === '1'; save(); renderAbout(); });
-    $('#exp').onclick = () => UI.download('italiano1500-progress-' + new Date().toISOString().slice(0, 10) + '.json', store.exportText(S));
+    $('#exp').onclick = () => {
+      const name = Store.fileName('italiano1500');
+      Store.deliver(store.exportText(S), name, navigator, UI.download).then(() => {
+        try { Store.rememberBackup(localStorage, KEY); } catch (e) {}
+        if (TAB === 'about') renderAbout();
+      });
+    };
     $('#imp').onclick = () => $('#impf').click();
     $('#impf').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-      r.onload = () => { try { const s = store.importText(r.result); if (!confirm('Replace the progress on this device with the imported file?')) return; S = s; save(); rebuild(); alert('Progress imported.'); renderAbout(); } catch (err) { alert('That file isn’t an Italiano 1500 progress export.'); } };
+      r.onload = () => { try { const next = store.importText(r.result); if (!confirm('Replace the progress on this device with the imported file?')) return; S = next; save(); rebuild(); alert('Progress imported.'); renderAbout(); } catch (err) { alert('That file isn’t an Italiano 1500 progress export.'); } };
       r.readAsText(f); };
-    $('#rst').onclick = () => { if (confirm('Erase all progress on this device? This can’t be undone (export first to keep a copy).')) { S = fix({}); save(); rebuild(); renderAbout(); } };
+    $('#rst').onclick = () => { if (confirm('Erase all progress on this device? This can’t be undone (export first to keep a copy).')) { S = fix({}); save(); try { Store.forgetBackup(localStorage, KEY); } catch (e) {} rebuild(); renderAbout(); } };
   }
 
   // ---------- shell ----------
@@ -928,6 +941,7 @@
     catch (e) { V().innerHTML = `<div class="card"><p class="no">Couldn’t load the word list.</p><p class="small muted">${esc(e.message)}</p></div>`; return; }
     $$('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
     setTab(location.hash.slice(1) || 'today');
+    Store.askPersist(navigator);
     window.__it1500 = { get S() { return S; }, get test() { return TEST; }, get W() { return W; }, U: () => U, get UALL() { return UALL; }, setTab, startDrills, startCards, openLesson, openSheet, enterTest, loadSentences, applyPack };   // for tests
   }
   // Updates: the new service worker takes over as soon as it is installed (skipWaiting + clients.claim). When it does,

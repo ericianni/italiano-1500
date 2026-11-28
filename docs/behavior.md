@@ -48,7 +48,9 @@ Search Italian or English. Filter by type, including Articles (*il*, *un*, and t
 
 The tab subtitle is “About & settings.” The page is Settings, then Your progress (Export progress, Import, Reset), then How it works, Word packs, Your privacy, and credits.
 
-Your privacy says the app has no accounts, ads, or tracking, and that progress stays on this device. Under that note is “Send feedback or report a mistake,” which opens a Google Form in a new tab. The form is run by Google. The credits card starts with “Free for personal and classroom use.”
+Your progress is stored only on this device. Export a copy to back it up or move it to another device. The file is named italiano1500-progress-YYYY-MM-DD.json and is marked as an Italiano 1500 export. If the device can share a file, Export opens the share sheet with a .txt copy of that same file. Otherwise it downloads the .json file. A cancelled or failed share downloads the file instead. Import accepts .json and .txt. It replaces the progress on this device only after you confirm, and only if the file is an Italiano 1500 export with cards. A Latin file, a file with no app name, or a file that is not progress is turned away. Reset erases progress and forgets the date of the last saved copy. When a copy is recent, the card shows “Last saved copy:” and the date. After 14 days, or if you have progress and have never saved a copy, it asks you to export one. On the web, under the buttons, a short note explains how to add the app to the home screen. The installed Android app hides that note. After the word list loads, the app asks the browser to keep the saved data. There is no extra message for that.
+
+Your privacy says the app has no accounts, ads, or tracking. Progress stays on this device and leaves only if you export or share a copy. Under that note is “Send feedback or report a mistake,” which opens a Google Form in a new tab. The form is run by Google. The credits card starts with “Free for personal and classroom use.”
 
 Settings starts with a Pack menu, then “New words per day,” then the accent switch. Under the menu: “The core word list is always included. One added pack can be on at a time.”
 
