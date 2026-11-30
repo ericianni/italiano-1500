@@ -36,6 +36,8 @@ What to drill shows how many words and forms you have seen so far. Opening it li
 
 **Accents** are a setting on About. With Accents count, *citta* for *città* is wrong. You can still tap Count as correct.
 
+**Audio** uses the device’s own Italian voice. Nothing is downloaded. A speaker button sits beside Italian that is already on the screen: the Italian side of a card, a word in the list and its detail, the Italian headword in a drill and the form shown after you check, example words in a lesson, and a Dante line or its prose order. It does not sit on an English prompt before you have answered, so it cannot speak the hidden Italian. Tap to play. It never plays by itself. Audio is on unless you turn it off under Settings. If this device has no Italian voice, the tap says to add one in the device’s text-to-speech settings. The cheat sheet has no speakers. Latin will get the same buttons once Latin audio is approved.
+
 ## Cheat sheet
 
 The same tables as the lessons, in one place: articles, plurals, adjectives, verb groups, and irregulars. Each table shows the whole form. The line at the top says “Tap a heading to open it.” The section chips sit inside the card, and each heading has its own arrow.
@@ -52,7 +54,7 @@ Your progress is stored only on this device. Export a copy to back it up or move
 
 Your privacy says the app has no accounts, ads, or tracking. Progress stays on this device and leaves only if you export or share a copy. Under that note is “Send feedback or report a mistake,” which opens a Google Form in a new tab. The form is run by Google. The credits card starts with “Free for personal and classroom use.”
 
-Settings starts with a Pack menu, then “New words per day,” then the accent switch, then Appearance. Under the pack menu: “The core word list is always included. One added pack can be on at a time.”
+Settings starts with a Pack menu, then “New words per day,” then the accent switch, then Audio, then Appearance. Under the pack menu: “The core word list is always included. One added pack can be on at a time.”
 
 Appearance is Auto, Light, or Dark. Auto is the default and follows the device. Light keeps the parchment or the ordinary page. Dark uses Espresso for the core list and Inferno night while Dante is on. The choice is saved with the rest of the settings, including in an exported copy. The browser bar color changes with the look. Right and wrong answers that fill a button use dark ink in a dark look, so the words stay readable.
 

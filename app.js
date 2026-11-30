@@ -5,7 +5,7 @@
   const { $, $$, esc, shuffle } = UI;
   const M = window.ItMorph, D = window.ItDrills, LS = window.LESSONS;
   const KEY = 'italiano1500.v1';
-  const VERSION = 'v27';
+  const VERSION = 'v28';
   const store = Store.create(KEY, fix);
   const DAILY_DRILLS = 20, SESSION_MAX = 30, WEAK_N = 12, WEAK_MAX = 0.85;
   const ACC_KEYS = ['à', 'è', 'é', 'ì', 'ò', 'ù', '’'];
@@ -19,8 +19,9 @@
   function fix(s) {
     s = s || {};
     s.v = 1; s.cards = s.cards || {}; s.lessons = s.lessons || {}; s.dst = s.dst || {}; s.ds = s.ds || { w: {} }; s.ds.w = s.ds.w || {}; s.dq = s.dq || 0;
-    s.set = Object.assign({ newPerDay: 10, strict: true, dlen: 10, dmode: 'type', andMore: true, appearance: 'auto' }, s.set || {});
+    s.set = Object.assign({ newPerDay: 10, strict: true, dlen: 10, dmode: 'type', andMore: true, appearance: 'auto', audio: true }, s.set || {});
     s.set.appearance = s.set.appearance === 'light' || s.set.appearance === 'dark' ? s.set.appearance : 'auto';
+    s.set.audio = s.set.audio === false ? false : true;
     const df = s.set.df || {}; s.set.df = {};
     for (const g of Object.keys(D.DF)) s.set.df[g] = Array.isArray(df[g]) ? df[g].filter(x => D.DF[g].includes(x)) : D.DF[g].slice();
     // Sentences in drills. Off until the learner turns them on. Not chip lists: three settings only.
@@ -173,14 +174,55 @@
     }
     $('#goquiz').onclick = () => setTab('quiz');
   }
+  function audioOn() { return S.set.audio !== false && typeof speechSynthesis !== 'undefined'; }
+  function say(text) {
+    if (!audioOn()) return '';
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    return `<button type="button" class="say" data-say="${esc(t)}" aria-label="Play pronunciation"><span aria-hidden="true">🔊</span></button>`;
+  }
+  function sayLine(html, text) { return `<div class="sayline">${html}${say(text)}</div>`; }
+  function withSay(html) {
+    if (!html || !audioOn()) return html || '';
+    return String(html).replace(/<i lang="it">([\s\S]*?)<\/i>/g, (m, inner) => {
+      const plain = inner.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      return plain ? `<span class="itbit">${m}${say(plain)}</span>` : m;
+    });
+  }
+  function playItalian(text) {
+    const synth = window.speechSynthesis;
+    if (!synth || S.set.audio === false) return;
+    const start = () => {
+      const voice = ItSpeech.pickVoice(synth.getVoices() || []);
+      const tip = $('#saytip');
+      if (!voice) {
+        if (!tip) document.body.insertAdjacentHTML('beforeend', '<p id="saytip" class="saytip" role="status">No Italian voice found on this device. Add one in your device\'s text-to-speech settings.</p>');
+        else tip.hidden = false;
+        return;
+      }
+      if (tip) tip.hidden = true;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'it-IT';
+      u.rate = 0.9;
+      u.voice = voice;
+      synth.speak(u);
+    };
+    if ((synth.getVoices() || []).length) start();
+    else {
+      const on = () => { synth.removeEventListener('voiceschanged', on); start(); };
+      synth.addEventListener('voiceschanged', on);
+    }
+  }
   function renderCard(it) {
     const [dir, id] = SRS.split(it.k), w = BY[id];
     const pills = `<span class="pill">${esc(POS[w.pos] || w.pos)}</span><span class="pill">#${w.rank}</span>${it.isNew ? '<span class="pill">new</span>' : ''}${w.pack === 'dante' ? PACK_BADGE : ''}`;
     const danteMeta = w.count && w.ref ? `<div class="small muted">Inferno ${w.count}× · first ${esc(w.ref)}</div>` : '';
     const back = `<div class="small muted">${esc(info(w))}</div>${w.note ? `<div class="small muted">${esc(w.note)}</div>` : ''}${danteMeta}`;
-    const rw = () => { $('#ans').innerHTML = `<div class="answer">${dir === 'r' ? `<div class="english">${esc(w.en)}</div>` : `<div class="tl">${esc(artHead(w))}</div>`}${back}<div class="small muted" style="margin-top:6px">Did you know it?</div>${UI.rwButtons(SRS.nextLabel(S.cards[it.k]))}</div>`; UI.bindRW(r => gradeCard(it, r)); };
+    const shownIt = artHead(w);
+    const rw = () => { $('#ans').innerHTML = `<div class="answer">${dir === 'r' ? `<div class="english">${esc(w.en)}</div>` : sayLine(`<div class="tl" lang="it">${esc(shownIt)}</div>`, shownIt)}${back}<div class="small muted" style="margin-top:6px">Did you know it?</div>${UI.rwButtons(SRS.nextLabel(S.cards[it.k]))}</div>`; UI.bindRW(r => gradeCard(it, r)); };
     if (dir === 'r') {
-      V().innerHTML = `${sessionHead()}<div class="card"><div class="prompt-kind">Italian → English</div><div class="tl" lang="it">${esc(artHead(w))}</div>${pills}
+      V().innerHTML = `${sessionHead()}<div class="card"><div class="prompt-kind">Italian → English</div>${sayLine(`<div class="tl" lang="it">${esc(shownIt)}</div>`, shownIt)}${pills}
         <div id="ans"><button class="primary big" id="show" style="margin-top:18px">Show answer</button></div></div>`;
       $('#show').onclick = rw;
     } else {
@@ -192,7 +234,7 @@
       const go = () => {
         const v = $('#typed').value.trim(); if (!v) return rw();
         const r = D.check(v, hs, S.set.strict);
-        $('#ans').innerHTML = `<div class="answer">${r.ok ? '<div class="ok">✓ Right</div>' : wrongMsg(v, r)}<div class="tl">${esc(artHead(w))}</div>${back}${UI.afterTyped(r.ok)}</div>`;
+        $('#ans').innerHTML = `<div class="answer">${r.ok ? '<div class="ok">✓ Right</div>' : wrongMsg(v, r)}${sayLine(`<div class="tl" lang="it">${esc(shownIt)}</div>`, shownIt)}${back}${UI.afterTyped(r.ok)}</div>`;
         UI.bindRW(x => gradeCard(it, x)); UI.focusNext();
       };
       $('#show').onclick = go; UI.bindTyped(go);
@@ -393,11 +435,12 @@
   }
   const bindTip = it => $$('[data-tip]').forEach(b => b.onclick = () => b.dataset.tip === 'cs' ? openSheet(D.comboAnchor(it.c)) : (setTab('learn'), openLesson(b.dataset.tip)));
   function prompt(q) {
-    if (q.kind === 'verb') return `<div class="tl" lang="it">${esc(q.head)}</div><div class="small muted">${esc(q.gloss.slice(0, 90))}</div>
+    const head = sayLine(`<div class="tl" lang="it">${esc(q.head)}</div>`, q.head);
+    if (q.kind === 'verb') return `${head}<div class="small muted">${esc(q.gloss.slice(0, 90))}</div>
       <div class="english" style="margin-top:14px"><b>${esc(q.ask)}</b> · ${esc(D.TENSES[q.t])}?</div>`;
-    if (q.kind === 'art') return `<div class="tl" lang="it">${esc(q.head)} <span class="small muted">(${q.gtag})</span></div><div class="small muted">${esc(q.gloss.slice(0, 90))}</div>
+    if (q.kind === 'art') return `${sayLine(`<div class="tl" lang="it">${esc(q.head)} <span class="small muted">(${q.gtag})</span></div>`, q.head)}<div class="small muted">${esc(q.gloss.slice(0, 90))}</div>
       <div class="english" style="margin-top:14px">${/^the/.test(q.ask) ? `Write <b>the</b> + the noun${/plural/.test(q.ask) ? ', <b>in the plural</b>' : ''}` : 'Write <b>a / an</b> + the noun'}</div>`;
-    return `<div class="tl" lang="it">${esc(q.head)}</div><div class="small muted">${esc(q.gloss.slice(0, 90))}</div>
+    return `${head}<div class="small muted">${esc(q.gloss.slice(0, 90))}</div>
       <div class="english" style="margin-top:14px">Write <b>${esc(q.ask)}</b> <span class="small muted">(${q.noun.g === 'f' ? 'f.' : 'm.'}${q.noun.plg && q.noun.plg !== q.noun.g ? ', pl. ' + q.noun.plg + '.' : ''})</span></div>`;
   }
   const cslink = '<button class="link small" id="cs">📖 Cheat sheet</button>';
@@ -416,7 +459,8 @@
   function renderSentence(it) {
     if (it.ex === 'id') return renderSentId(it);
     const s = it.sentence, enToIt = it.dir === 'ei';
-    const prompt = enToIt ? `<div class="english">${esc(s.en)}</div>` : `<div class="tl sentline">${sentHTML(s.tokens, it.hints)}</div>`;
+    const itText = s.tokens.map(t => t.t).join(' ');
+    const prompt = enToIt ? `<div class="english">${esc(s.en)}</div>` : sayLine(`<div class="tl sentline">${sentHTML(s.tokens, it.hints)}</div>`, itText);
     const note = enToIt
       ? `${s.note ? esc(s.note) + ' ' : ''}${S.set.strict ? 'Accents count.' : 'Accents optional.'}`
       : 'Type the English. A, an, and the are optional.';
@@ -428,7 +472,7 @@
       const v = $('#typed').value.trim();
       const r = v ? (enToIt ? ItSentences.gradeIt(v, s, S.set.strict) : ItSentences.gradeEn(v, s)) : { ok: false };
       $('#ans').innerHTML = `<div class="answer">${r.ok ? `<div class="ok">✓ Right${r.accent ? ' (watch the accents)' : ''}</div>` : wrongMsg(v, r)}
-        <div class="tl sentline">${sentHTML(s.tokens, it.hints)}</div>
+        ${sayLine(`<div class="tl sentline">${sentHTML(s.tokens, it.hints)}</div>`, itText)}
         <div class="english">${esc(s.en)}</div>
         ${s.note ? `<div class="small muted">${esc(s.note)}</div>` : ''}${UI.afterTyped(r.ok)}</div>`;
       UI.bindRW(x => gradeDrill(it, x)); UI.focusNext();
@@ -445,7 +489,7 @@
       ? D.TENSES[it.target.tense] + ', ' + D.SUBJ[M.PERSONS.indexOf(it.target.person)]
       : D.GN[it.target.g + '.' + it.target.n];
     V().innerHTML = `${sessionHead()}<div class="card"><div class="prompt-kind">${esc(it.kicker)}</div>
-      <div class="tl sentline">${sentHTML(s.tokens, it.hints, hi)}</div>
+      ${sayLine(`<div class="tl sentline">${sentHTML(s.tokens, it.hints, hi)}</div>`, s.tokens.map(t => t.t).join(' '))}
       <div class="small muted">${esc(it.prompt || '')}</div>
       <div id="idrows">${it.rows.map(r => `<div class="idrow${fixed.has(r.key) ? ' fixed' : ''}" data-a="${r.key}"><div class="small muted chiph">${esc(r.title)}${fixed.has(r.key) ? ' <span class="muted">(only one in your drill settings)</span>' : ''}</div><div class="chips idc">${r.opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</div>
       <div id="ans"><button class="primary big" id="chk" style="margin-top:14px">Check</button></div></div>`;
@@ -461,7 +505,7 @@
       $('#ans').innerHTML = `<div class="answer">${right ? '<div class="ok">✓ Right</div>' : '<div class="no">✗ Wrong</div>'}
         <div class="small">${esc(answerText)}</div>
         <div class="small muted">${esc(D.comboLabel(it.combo))}</div>
-        <div class="tl sentline">${sentHTML(s.tokens, it.hints, hi)}</div>
+        ${sayLine(`<div class="tl sentline">${sentHTML(s.tokens, it.hints, hi)}</div>`, s.tokens.map(t => t.t).join(' '))}
         <div class="english">${esc(s.en)}</div>${UI.afterTyped(right)}</div>`;
       $$('#idrows button').forEach(b => { b.disabled = true; });
       UI.bindRW(x => gradeDrill(it, x)); UI.focusNext();
@@ -479,7 +523,7 @@
     const go = () => {
       const v = $('#typed').value.trim(), r = v ? D.check(v, it.answers, S.set.strict) : { ok: false };
       $('#ans').innerHTML = `<div class="answer">${r.ok ? `<div class="ok">✓ Right${r.accent ? ' (watch the accents)' : ''}</div>` : wrongMsg(v, r)}
-        <div class="tl" lang="it">${esc(it.answers.join(' / '))}</div>${it.note ? `<div class="small muted">${esc(it.note)}</div>` : ''}${miniTable(it)}${UI.afterTyped(r.ok)}</div>`;
+        ${sayLine(`<div class="tl" lang="it">${esc(it.answers.join(' / '))}</div>`, it.answers.join(', '))}${it.note ? `<div class="small muted">${esc(it.note)}</div>` : ''}${miniTable(it)}${UI.afterTyped(r.ok)}</div>`;
       UI.bindRW(x => gradeDrill(it, x)); UI.focusNext();
     };
     $('#chk').onclick = go; bindStop(renderDrills); UI.bindTyped(go);
@@ -492,8 +536,8 @@
     const plur = (n, x) => `<b>${n}</b> ${x}${n === 1 ? '' : 's'}`;
     const lbl = p => `<b>${esc(it.show)}</b> = ${esc(D.TENSES[p.t])}, ${esc(SUBJ6[M.PERSONS.indexOf(p.p)])}`;
     const top = it.kind === 'verb'
-      ? `<div class="tl" lang="it">${esc(it.show)}</div><div class="small muted">from <b>${esc(it.head)}</b> · ${esc(it.gloss.slice(0, 80))}</div><div class="small muted">Which tense and person?</div>`
-      : `<div class="tl" lang="it">${esc(it.idPrompt)}</div><div class="small muted"><b>${esc(it.head)}</b> · ${esc(it.gloss.slice(0, 80))}${it.kind === 'agr' ? ' · noun: ' + esc(it.noun.it) + ' (' + (it.noun.g === 'f' ? 'f.' : 'm.') + ')' : ''}</div><div class="small muted">Which ${it.kind === 'art' ? 'article' : 'form'} fills the gap?</div>`;
+      ? `${sayLine(`<div class="tl" lang="it">${esc(it.show)}</div>`, it.show)}<div class="small muted">from <b>${esc(it.head)}</b> · ${esc(it.gloss.slice(0, 80))}</div><div class="small muted">Which tense and person?</div>`
+      : `${sayLine(`<div class="tl" lang="it">${esc(it.idPrompt)}</div>`, it.show || it.idPrompt)}<div class="small muted"><b>${esc(it.head)}</b> · ${esc(it.gloss.slice(0, 80))}${it.kind === 'agr' ? ' · noun: ' + esc(it.noun.it) + ' (' + (it.noun.g === 'f' ? 'f.' : 'm.') + ')' : ''}</div><div class="small muted">Which ${it.kind === 'art' ? 'article' : 'form'} fills the gap?</div>`;
     V().innerHTML = `${sessionHead()}<div class="card"><div class="prompt-kind">Identify · ${esc(it.kicker)}</div>${newTags(it)}${top}
       <div id="idrows">${it.rows.map(r => `<div class="idrow${fixed.has(r.key) ? ' fixed' : ''}" data-a="${r.key}"><div class="small muted chiph">${esc(r.title)}${fixed.has(r.key) ? ' <span class="muted">(only one selected in your drill settings)</span>' : ''}</div><div class="chips idc">${r.opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</div>
       <div id="ans"><button class="primary big" id="chk" style="margin-top:14px">Check</button></div>${it.nf ? '<div class="newtip small" id="pretip">New form for you: take your best guess. A refresher link comes with the answer.</div>' : ''}</div>`;
@@ -620,9 +664,9 @@
     const label = a === b ? 'Line ' + a : 'Lines ' + a + '–' + b;
     const where = q.canto ? 'Inferno ' + q.canto + '.' + a : '';
     return `<div class="tercet">${q.kicker ? `<h3>${esc(q.kicker)}</h3>` : ''}<div class="small muted">${where ? esc(where) + ' · ' : ''}${label}</div>
-      <div class="verse" lang="it">${q.lines.map(esc).join('<br>')}</div>
+      ${sayLine(`<div class="verse" lang="it">${q.lines.map(esc).join('<br>')}</div>`, q.lines.join(' '))}
       ${(q.gloss || []).map(row => glossHTML(row)).join('')}
-      ${q.prose ? `<div class="prose"><div class="prose-label">Prose order</div><p lang="it">${esc(q.prose)}</p></div>` : ''}
+      ${q.prose ? `<div class="prose"><div class="prose-label">Prose order</div>${sayLine(`<p lang="it">${esc(q.prose)}</p>`, q.prose)}</div>` : ''}
       <p class="en-line">${esc(q.en)}</p>${q.note ? `<p class="small muted">${esc(q.note)}</p>` : ''}</div>`;
   }
   function openReading(l, all, i) {
@@ -631,7 +675,7 @@
     const quotes = (l.quotes || []).map(quoteHTML).join('');
     $('#sub').textContent = 'Lesson ' + (i + 1) + ' of ' + all.length;
     V().innerHTML = `<div class="row"><button class="link" id="lback">‹ All lessons</button><span class="grow"></span>${st ? '<span class="ok small">✓ Done</span>' : ''}</div>
-      <div class="card lesson"><div class="prompt-kind">Dante: Inferno</div>${GATE_ORN}<h2 style="margin:4px 0 8px">${esc(l.title)}</h2>${l.body || ''}${l.plot ? `<p>${esc(l.plot)}</p>` : ''}${quotes}</div>
+      <div class="card lesson"><div class="prompt-kind">Dante: Inferno</div>${GATE_ORN}<h2 style="margin:4px 0 8px">${esc(l.title)}</h2>${withSay(l.body || '')}${l.plot ? `<p>${esc(l.plot)}</p>` : ''}${quotes}</div>
       ${tables ? `<div class="card"><h3 style="margin-top:0">Forms</h3>${tables}</div>` : ''}
       <div class="card"><div class="row">${st ? '' : '<button class="grow" id="lmark">Mark as done</button>'}${nx ? `<button class="grow" id="lnext">Next: ${esc(nx.title)} ›</button>` : ''}</div></div>`;
     $('#lback').onclick = renderLearn;
@@ -647,9 +691,9 @@
     const nx = all[i + 1], st = S.lessons[id], ex = lessonExamples(l);
     $('#sub').textContent = 'Lesson ' + (i + 1) + ' of ' + all.length;
     V().innerHTML = `<div class="row"><button class="link" id="lback">‹ All lessons</button><span class="grow"></span>${st ? '<span class="ok small">✓ Done</span>' : ''}</div>
-      <div class="card lesson"><div class="prompt-kind">${esc(l.sec)}</div><h2 style="margin:4px 0 8px">${esc(l.title)}</h2>${l.body}</div>
+      <div class="card lesson"><div class="prompt-kind">${esc(l.sec)}</div><h2 style="margin:4px 0 8px">${esc(l.title)}</h2>${withSay(l.body)}</div>
       <div class="card"><h3 style="margin-top:0">Tables</h3>${l.tables.map(table).join('')}</div>
-      ${ex.length ? `<div class="card"><h3 style="margin-top:0">From your word list</h3>${ex.map(w => `<div class="lex"><span class="tl" lang="it">${esc(artHead(w))}</span><div class="small muted">${esc(w.en.length > 80 ? w.en.slice(0, 78) + '…' : w.en)} · ${esc(info(w))}</div></div>`).join('')}</div>` : ''}
+      ${ex.length ? `<div class="card"><h3 style="margin-top:0">From your word list</h3>${ex.map(w => `<div class="lex">${sayLine(`<span class="tl" lang="it">${esc(artHead(w))}</span>`, artHead(w))}<div class="small muted">${esc(w.en.length > 80 ? w.en.slice(0, 78) + '…' : w.en)} · ${esc(info(w))}</div></div>`).join('')}</div>` : ''}
       <div class="card"><button class="primary big" id="lq">Quick check · ${quizItems(l).length} questions</button>
         ${l.drill ? '<button class="big" id="ldr" style="margin-top:10px">Practice this in Drills</button>' : ''}
         <div class="row" style="margin-top:10px">${st ? '' : '<button class="grow" id="lmark">Mark as done</button>'}${nx ? `<button class="grow" id="lnext">Next: ${esc(nx.title)} ›</button>` : ''}</div>
@@ -697,7 +741,7 @@
       }
       const it = qs[i];
       if (it.t === 'mc') {
-        V().innerHTML = `${head()}<div class="card"><div class="english">${it.prompt}</div><div class="opts">${it.opts.map((o, j) => `<button data-o="${j}">${esc(o)}</button>`).join('')}</div><div id="ans"></div></div>`;
+        V().innerHTML = `${head()}<div class="card"><div class="english">${withSay(it.prompt)}</div><div class="opts">${it.opts.map((o, j) => `<button data-o="${j}">${esc(o)}</button>`).join('')}</div><div id="ans"></div></div>`;
         $$('.opts button').forEach(b => b.onclick = () => {
           const right = it.opts[+b.dataset.o] === it.ans; if (right) score++;
           $$('.opts button').forEach(x => { x.disabled = true; if (it.opts[+x.dataset.o] === it.ans) x.classList.add('right'); });
@@ -711,7 +755,7 @@
           <button class="primary big" id="chk" style="margin-top:10px">Check</button></div></div>`;
         const go = () => {
           const v = $('#typed').value.trim(), r = v ? D.check(v, q.answers, S.set.strict) : { ok: false }; if (r.ok) score++;
-          $('#ans').innerHTML = `<div class="answer">${r.ok ? '<div class="ok">✓ Right</div>' : wrongMsg(v, r)}<div class="tl" lang="it">${esc(q.answers.join(' / '))}</div>${q.note ? `<div class="small muted">${esc(q.note)}</div>` : ''}${miniTable(q)}${nextBtn()}</div>`;
+          $('#ans').innerHTML = `<div class="answer">${r.ok ? '<div class="ok">✓ Right</div>' : wrongMsg(v, r)}${sayLine(`<div class="tl" lang="it">${esc(q.answers.join(' / '))}</div>`, q.answers.join(', '))}${q.note ? `<div class="small muted">${esc(q.note)}</div>` : ''}${miniTable(q)}${nextBtn()}</div>`;
           bindNext();
         };
         $('#chk').onclick = go; UI.bindTyped(go);
@@ -736,7 +780,7 @@
     else if (w.pos === 'v') f = `<div class="small muted">Not in form drills.</div>`;
     else if (w.pos === 'adj' && w.forms) f = adjTable([w.it]);
     else if (D.nounOk(w)) f = miniTable({ kind: 'art', id: w.id });
-    return `<div class="det"><div class="small">${esc(info(w))}</div>${w.note ? `<div class="small muted">${esc(w.note)}</div>` : ''}${w.count && w.ref ? `<div class="small muted">Inferno ${w.count}× · first ${esc(w.ref)}</div>` : ''}${f}<div class="small muted" style="margin-top:6px">Card: ${status(w)}</div>
+    return `<div class="det">${sayLine(`<div class="tl-s" lang="it">${esc(artHead(w))}</div>`, artHead(w))}<div class="small">${esc(info(w))}</div>${w.note ? `<div class="small muted">${esc(w.note)}</div>` : ''}${w.count && w.ref ? `<div class="small muted">Inferno ${w.count}× · first ${esc(w.ref)}</div>` : ''}${f}<div class="small muted" style="margin-top:6px">Card: ${status(w)}</div>
       <button class="link small tbtn" data-t="${esc(w.id)}" style="margin-top:6px">Test this word ›</button></div>`;
   }
   // ---------- Test mode: every feature on one word, progress untouched ----------
@@ -762,7 +806,7 @@
     $('#sub').textContent = 'Test mode';
     const why = testWhy(w, Object.keys(U).length);
     V().innerHTML = `<div class="card"><div class="prompt-kind">Test mode · nothing is saved</div>
-      <div class="tl" lang="it" style="margin-top:6px">${esc(artHead(w))}</div><div class="small muted">${esc(w.en.length > 120 ? w.en.slice(0, 118) + '…' : w.en)}</div>
+      ${sayLine(`<div class="tl" lang="it" style="margin-top:6px">${esc(artHead(w))}</div>`, artHead(w))}<div class="small muted">${esc(w.en.length > 120 ? w.en.slice(0, 118) + '…' : w.en)}</div>
       ${fin ? `<div class="small" id="tfin" style="margin-top:8px">Last set: ${fin.ok} of ${fin.n} right</div>` : ''}</div>
       <div class="card"><div class="small muted chiph" style="margin-top:0">Flashcard</div>
         <div class="row wrap"><button class="grow" id="tf-r">Italian → English</button><button class="grow" id="tf-p">English → Italian</button></div>
@@ -801,7 +845,7 @@
       if (same.length < 3) same = pool.filter(x => x.id !== w.id);
       const opts = shuffle([w].concat(shuffle(same.slice()).slice(0, 3)));
       V().innerHTML = `<div class="row small muted"><span class="grow">Question ${i + 1} / ${qs.length}</span><span>Score ${score}</span></div>
-        <div class="card"><div class="tl" lang="it">${esc(artHead(w))}</div><span class="pill">${esc(POS[w.pos] || w.pos)}</span>
+        <div class="card">${sayLine(`<div class="tl" lang="it">${esc(artHead(w))}</div>`, artHead(w))}<span class="pill">${esc(POS[w.pos] || w.pos)}</span>
         <div class="opts">${opts.map(o => `<button data-id="${esc(o.id)}">${esc(short(o.en))}</button>`).join('')}</div><div id="qn"></div></div>`;
       $$('.opts button').forEach(b => b.onclick = () => {
         const right = b.dataset.id === w.id; if (right) score++;
@@ -823,7 +867,7 @@
       const q = M.deaccent(LQ.trim());
       const match = w => (!LPOS || w.pos === LPOS) && (!q || M.deaccent(w.it).includes(q) || w.en.toLowerCase().includes(q));
       const by = (a, b) => LSORT === 'az' ? a.it.localeCompare(b.it, 'it') : LSORT === 'canto' ? ((a.canto || 999) - (b.canto || 999) || (a.line || 0) - (b.line || 0) || a.rank - b.rank) : a.rank - b.rank;
-      const row = w => `<li data-id="${esc(w.id)}"><span class="rk">#${w.rank}</span><span class="tl-s" lang="it">${esc(artHead(w))}</span> <span class="pill">${esc(w.name ? 'name' : (POS[w.pos] || w.pos))}</span><div class="en">${esc(w.en)}</div>${LOPEN === w.id ? detail(w) : ''}</li>`;
+      const row = w => `<li data-id="${esc(w.id)}"><span class="rk">#${w.rank}</span>${sayLine(`<span class="tl-s" lang="it">${esc(artHead(w))}</span>`, artHead(w))} <span class="pill">${esc(w.name ? 'name' : (POS[w.pos] || w.pos))}</span><div class="en">${esc(w.en)}</div>${LOPEN === w.id ? detail(w) : ''}</li>`;
       const core = W.filter(w => w.pack !== 'dante' && match(w)).sort(by);
       const dante = W.filter(w => w.pack === 'dante' && !w.name && match(w)).sort(by);
       const names = W.filter(w => w.pack === 'dante' && w.name && match(w)).sort(by);
@@ -835,7 +879,7 @@
       $('#ll').innerHTML = shown.join('') || '<li class="muted">No matches.</li>';
       $('#lmore').innerHTML = chunks.length > LN ? `<button class="big" id="lmb" style="margin-top:10px">Show more (${chunks.length - LN} left)</button>` : '';
       if ($('#lmb')) $('#lmb').onclick = () => { LN += 200; draw(); };
-      $$('#ll li[data-id]').forEach(li => li.onclick = e => { if (e.target.closest('.det')) return; LOPEN = LOPEN === li.dataset.id ? null : li.dataset.id; draw(); });
+      $$('#ll li[data-id]').forEach(li => li.onclick = e => { if (e.target.closest('.det') || e.target.closest('.say')) return; LOPEN = LOPEN === li.dataset.id ? null : li.dataset.id; draw(); });
       $$('#ll .tbtn').forEach(b => b.onclick = e => { e.stopPropagation(); enterTest(b.dataset.t); });
     };
     $('#lq').oninput = e => { LQ = e.target.value; LN = 200; draw(); };
@@ -871,6 +915,7 @@
       <p class="small muted">The core word list is always included. One added pack can be on at a time.</p>
       <div class="small muted chiph">New words per day</div>${UI.seg('snew', [[5, '5'], [10, '10'], [20, '20']], S.set.newPerDay)}
       <div class="small muted chiph">Typed answers</div>${UI.seg('sacc', [['1', 'Accents count'], ['0', 'Accents optional']], S.set.strict ? '1' : '0')}
+      <div class="small muted chiph">Audio</div>${UI.seg('saud', [['1', 'On'], ['0', 'Off']], S.set.audio === false ? '0' : '1')}
       <p class="small muted">With <b>Accents count</b>, <i>citta</i> for <i>città</i> is marked wrong. You can still tap Count as correct.</p>
       <div class="small muted chiph">Appearance</div>${UI.seg('slook', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], S.set.appearance)}</div>
       <div class="card"><h2 style="margin-top:0">Your progress</h2><p class="small muted" style="margin-top:0">Progress is stored only on this device. Export a copy to back it up or move it to another device.</p>
@@ -898,6 +943,7 @@
     $('#pack').onchange = () => { applyPack($('#pack').value); };
     $$('#snew button').forEach(b => b.onclick = () => { S.set.newPerDay = +b.dataset.v; save(); renderAbout(); });
     $$('#sacc button').forEach(b => b.onclick = () => { S.set.strict = b.dataset.v === '1'; save(); renderAbout(); });
+    $$('#saud button').forEach(b => b.onclick = () => { S.set.audio = b.dataset.v === '1'; if (!S.set.audio && window.speechSynthesis) speechSynthesis.cancel(); save(); renderAbout(); });
     $$('#slook button').forEach(b => b.onclick = () => { S.set.appearance = b.dataset.v; save(); applyAppearance(); renderAbout(); });
     $('#exp').onclick = () => {
       const name = Store.fileName('italiano1500');
@@ -958,6 +1004,13 @@
     try { await loadDeck(); }
     catch (e) { V().innerHTML = `<div class="card"><p class="no">Couldn’t load the word list.</p><p class="small muted">${esc(e.message)}</p></div>`; return; }
     $$('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('.say');
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      playItalian(b.getAttribute('data-say'));
+    }, true);
     setTab(location.hash.slice(1) || 'today');
     applyAppearance();
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if ((S.set.appearance || 'auto') === 'auto') applyAppearance(); }); } catch (e) {}

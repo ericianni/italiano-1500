@@ -32,6 +32,12 @@ button:disabled{opacity:.45}
 .sgloss{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:.68rem;color:var(--muted);margin-left:.12em;font-weight:400}
 .stok.hl{background:#f6e7b8;border-radius:.15em;padding:0 .08em}
 html[data-theme="dark"] .stok.hl{background:#4a3f1e}
+button.say{flex:none;width:32px;height:32px;min-width:32px;padding:0;border-radius:99px;background:var(--soft);color:var(--accent);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.sayline{display:flex;align-items:center;gap:8px}
+.sayline>.tl,.sayline>.tl-s,.sayline>.verse,.sayline>p{margin:0;min-width:0}
+.itbit{display:inline-flex;align-items:baseline;gap:2px}
+.itbit .say{width:22px;height:22px;min-width:22px;font-size:12px}
+.saytip{position:fixed;left:12px;right:12px;bottom:76px;z-index:60;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:.9rem;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .english{font-size:1.2rem;margin:.35rem 0}
 .answer{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
 .pill{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);margin-right:4px}
