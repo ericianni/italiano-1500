@@ -510,12 +510,12 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(ex.every(w => !coreIt.has(w.it) && !danteIt.has(w.it)), 'excluded: not core and not in the pack');
   // service worker precaches every file the page loads
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  ok(/const CACHE = 'italiano1500-v29'/.test(sw), 'sw: cache name');
+  ok(/const CACHE = 'italiano1500-v30'/.test(sw), 'sw: cache name');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   const ui = fs.readFileSync(path.join(root, 'core/ui.js'), 'utf8');
   const lessons = fs.readFileSync(path.join(root, 'lang/it/lessons.js'), 'utf8');
-  ok(/const VERSION = 'v29'/.test(app), 'app version v29');
+  ok(/const VERSION = 'v30'/.test(app), 'app version v30');
   const packsJs = fs.readFileSync(path.join(root, 'core/packs.js'), 'utf8');
   ok(/Modern Italian \+ Dante: Inferno/.test(packsJs) && /label: 'Modern Italian'/.test(packsJs), 'pack labels');
   ok(/Dante: Inferno adds words from the poem/.test(app), 'how it works names Dante: Inferno');
@@ -569,6 +569,8 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(about.indexOf('Your privacy') < about.indexOf('href="privacy.html">Privacy policy</a>') && about.indexOf('Privacy policy</a>') < about.indexOf('Send feedback') && about.indexOf('Sources &amp; credits') < about.indexOf('Your privacy'), 'privacy policy and feedback links sit under the privacy note, after credits (same order as Latin 1400)');
   ok(/!window\.Capacitor && typeof speechSynthesis/.test(app) && /\$\{window\.Capacitor \? '' : `<div class="small muted chiph">Audio<\/div>/.test(about), 'Android app hides the Audio setting and speaker buttons');
   ok(/Free to use and share\./.test(about) && !/classroom use/.test(about) && about.indexOf('<b>Word list:</b>') < about.indexOf('Free to use and share.') && about.indexOf('Free to use and share.') < about.indexOf('Made by Eric Ianni'), 'free-to-share line sits above Made by, as in Latin 1400');
+  const setOrder = ["<select id=\"pack\"", "UI.seg('slook'", "UI.seg('snew'", "UI.seg('sacc'", "UI.seg('saud'"].map(x => about.indexOf(x));
+  ok(setOrder.every((n, i) => n >= 0 && (i === 0 || n > setOrder[i - 1])), 'settings order matches Latin 1400: Pack, Appearance, New words, Accents, Audio');
   ok(aboutOrder.every((n, i) => n >= 0 && (i === 0 || n > aboutOrder[i - 1])), 'about section order');
   const quiz = app.slice(app.indexOf('function renderQuiz'), app.indexOf('function renderList'));
   ok(/Quick quiz · 10 questions/.test(quiz) && /Quiz results don’t change your review schedule/.test(quiz) && !/save\(/.test(quiz) && !/SRS\.answer/.test(quiz), 'quick quiz is off the schedule');

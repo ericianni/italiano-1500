@@ -54,7 +54,7 @@ Your progress is stored only on this device. Export a copy to back it up or move
 
 Your privacy says the app has no accounts, ads, or tracking. Progress stays on this device and leaves only if you export or share a copy. Under that note are a “Privacy policy” link to privacy.html, a short public page that says the same in more detail (no data collected, no accounts or analytics, progress only on the device, the feedback form is Google’s, contact through GitHub issues), and “Send feedback or report a mistake,” which opens a Google Form in a new tab. The form is run by Google. The service worker precaches privacy.html, so it opens offline. The credits card ends with “Free to use and share.” just above “Made by Eric Ianni.”
 
-Settings starts with a Pack menu, then “New words per day,” then the accent switch, then Audio (web only; hidden in the Android app), then Appearance. Under the pack menu: “The core word list is always included. One added pack can be on at a time.”
+Settings follows Latin 1400’s order: a Pack menu, then Appearance, then “New words per day,” then the accent switch and its note, then Audio (web only; hidden in the Android app). Under the pack menu: “The core word list is always included. One added pack can be on at a time.”
 
 Appearance is Auto, Light, or Dark. Auto is the default and follows the device. Light keeps the parchment or the ordinary page. Dark uses Espresso for the core list and Inferno night while Dante is on. The choice is saved with the rest of the settings, including in an exported copy. The browser bar color changes with the look. Right and wrong answers that fill a button use dark ink in a dark look, so the words stay readable.
 
@@ -85,7 +85,7 @@ On a wide screen the layout matches Latin 1400. From 720px the tabs move to a ba
 
 ## Android
 
-The same files can be wrapped as an Android app (`io.github.ericianni.italiano1500`). The released APK is versionCode 1, versionName `v14-android-1`; the next build is versionCode 2, versionName `v29-android-2`. The APK is built and signed on the maintainer’s computer. This web release does not build a new APK. Inside the wrapper the service worker is not used, because the pages are already in the app. The Android app has no audio: the Audio setting and speaker buttons are hidden there.
+The same files can be wrapped as an Android app (`io.github.ericianni.italiano1500`). The released APK is versionCode 1, versionName `v14-android-1`; the next build is versionCode 2, versionName `v30-android-2`. The APK is built and signed on the maintainer’s computer. This web release does not build a new APK. Inside the wrapper the service worker is not used, because the pages are already in the app. The Android app has no audio: the Audio setting and speaker buttons are hidden there.
 
 ## Intended differences from Latin 1400
 
@@ -99,7 +99,7 @@ The layout, daily counters, Pack menu, Quick quiz, And…? placement, and the 11
 
 **Flashcard time estimate.** “Today’s flashcards · about N min” uses 12 seconds per card in Italian. Latin uses 8 seconds per review and 15 per new word, so the same 10 new words read “about 2 min” here and “about 3 min” in Latin.
 
-**Version line.** Credits end with “Version v29,” the release number that matches the cache name. Latin shows its app version, “Version 3.3.0.”
+**Version line.** Credits end with “Version v30,” the release number that matches the cache name. Latin shows its app version, “Version 3.3.0.”
 
 **Look.** The wordmark stays “Italiano 1500,” in Georgia and green. Both apps have Appearance: Auto, Light, or Dark. The Italian dark looks are Espresso for the core list and Inferno night for Dante. There is no frame around the page. The Dante header is a bar, and its contents sit below the screen’s safe area.
 

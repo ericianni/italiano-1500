@@ -5,7 +5,7 @@
   const { $, $$, esc, shuffle } = UI;
   const M = window.ItMorph, D = window.ItDrills, LS = window.LESSONS;
   const KEY = 'italiano1500.v1';
-  const VERSION = 'v29';
+  const VERSION = 'v30';
   const store = Store.create(KEY, fix);
   const DAILY_DRILLS = 20, SESSION_MAX = 30, WEAK_N = 12, WEAK_MAX = 0.85;
   const ACC_KEYS = ['à', 'è', 'é', 'ì', 'ò', 'ù', '’'];
@@ -914,11 +914,11 @@
     V().innerHTML = `<div class="card"><h2 style="margin-top:0">Settings</h2>
       <div class="small muted">Pack</div><select id="pack" aria-label="Pack"><option value="core"${S.set.pack === 'core' ? ' selected' : ''}>Modern Italian</option><option value="dante"${S.set.pack === 'dante' ? ' selected' : ''}>Dante: Inferno</option></select>
       <p class="small muted">The core word list is always included. One added pack can be on at a time.</p>
+      <div class="small muted chiph">Appearance</div>${UI.seg('slook', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], S.set.appearance)}
       <div class="small muted chiph">New words per day</div>${UI.seg('snew', [[5, '5'], [10, '10'], [20, '20']], S.set.newPerDay)}
       <div class="small muted chiph">Typed answers</div>${UI.seg('sacc', [['1', 'Accents count'], ['0', 'Accents optional']], S.set.strict ? '1' : '0')}
-      ${window.Capacitor ? '' : `<div class="small muted chiph">Audio</div>${UI.seg('saud', [['1', 'On'], ['0', 'Off']], S.set.audio === false ? '0' : '1')}`}
       <p class="small muted">With <b>Accents count</b>, <i>citta</i> for <i>città</i> is marked wrong. You can still tap Count as correct.</p>
-      <div class="small muted chiph">Appearance</div>${UI.seg('slook', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], S.set.appearance)}</div>
+      ${window.Capacitor ? '' : `<div class="small muted chiph">Audio</div>${UI.seg('saud', [['1', 'On'], ['0', 'Off']], S.set.audio === false ? '0' : '1')}`}</div>
       <div class="card"><h2 style="margin-top:0">Your progress</h2><p class="small muted" style="margin-top:0">Progress is stored only on this device. Export a copy to back it up or move it to another device.</p>
       ${backupNote()}
       <div class="row wrap"><button class="grow" id="exp">Export progress</button><button class="grow" id="imp">Import</button><button class="grow" id="rst">Reset</button></div>
