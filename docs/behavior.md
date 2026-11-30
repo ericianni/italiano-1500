@@ -36,7 +36,7 @@ What to drill shows how many words and forms you have seen so far. Opening it li
 
 **Accents** are a setting on About. With Accents count, *citta* for *città* is wrong. You can still tap Count as correct.
 
-**Audio** uses the device’s own Italian voice. Nothing is downloaded. A speaker button sits beside Italian that is already on the screen: the Italian side of a card, a word in the list and its detail, the Italian headword in a drill and the form shown after you check, example words in a lesson, and a Dante line or its prose order. It does not sit on an English prompt before you have answered, so it cannot speak the hidden Italian. Tap to play. It never plays by itself. Audio is on unless you turn it off under Settings. If this device has no Italian voice, the tap says to add one in the device’s text-to-speech settings. The cheat sheet has no speakers. Latin will get the same buttons once Latin audio is approved.
+**Audio** uses the device’s own Italian voice. Nothing is downloaded. A speaker button sits beside Italian that is already on the screen: the Italian side of a card, a word in the list and its detail, the Italian headword in a drill and the form shown after you check, example words in a lesson, and a Dante line or its prose order. It does not sit on an English prompt before you have answered, so it cannot speak the hidden Italian. Tap to play. It never plays by itself. Audio is on unless you turn it off under Settings. If this device has no Italian voice, the tap says to add one in the device’s text-to-speech settings. The cheat sheet has no speakers. Latin will get the same buttons once Latin audio is approved. Audio is web-only for now: the Android app’s web view has no speech engine, so the Android app hides the Audio setting and every speaker button.
 
 ## Cheat sheet
 
@@ -48,13 +48,13 @@ Search Italian or English. Filter by type, including Articles (*il*, *un*, and t
 
 ## Settings
 
-The tab subtitle is “About & settings.” The page is Settings, then Your progress (Export progress, Import, Reset), then How it works, Word packs, Your privacy, and credits.
+The tab subtitle is “About & settings.” The page is Settings, then Your progress (Export progress, Import, Reset), then How it works, Word packs, credits, and Your privacy (the same order as Latin 1400).
 
 Your progress is stored only on this device. Export a copy to back it up or move it to another device. The file is named italiano1500-progress-YYYY-MM-DD.json and is marked as an Italiano 1500 export. The date is the calendar day on this device, not UTC. If the device can share a file, Export opens the share sheet with a .txt copy of that same file. Otherwise it downloads the .json file. A cancelled or failed share downloads the file instead. Import accepts .json and .txt. It replaces the progress on this device only after you confirm, and only if the file is an Italiano 1500 export with cards. A Latin file, a file with no app name, or a file that is not progress is turned away. Reset erases progress and forgets the date of the last saved copy. When a copy is recent, the card shows “Last saved copy:” and the date. After 14 days, or if you have progress and have never saved a copy, it asks you to export one. On the web, under the buttons, a short note explains how to add the app to the home screen. The installed Android app hides that note. After the word list loads, the app asks the browser to keep the saved data. There is no extra message for that.
 
-Your privacy says the app has no accounts, ads, or tracking. Progress stays on this device and leaves only if you export or share a copy. Under that note is “Send feedback or report a mistake,” which opens a Google Form in a new tab. The form is run by Google. The credits card starts with “Free for personal and classroom use.”
+Your privacy says the app has no accounts, ads, or tracking. Progress stays on this device and leaves only if you export or share a copy. Under that note are a “Privacy policy” link to privacy.html, a short public page that says the same in more detail (no data collected, no accounts or analytics, progress only on the device, the feedback form is Google’s, contact through GitHub issues), and “Send feedback or report a mistake,” which opens a Google Form in a new tab. The form is run by Google. The service worker precaches privacy.html, so it opens offline. The credits card ends with “Free to use and share.” just above “Made by Eric Ianni.”
 
-Settings starts with a Pack menu, then “New words per day,” then the accent switch, then Audio, then Appearance. Under the pack menu: “The core word list is always included. One added pack can be on at a time.”
+Settings starts with a Pack menu, then “New words per day,” then the accent switch, then Audio (web only; hidden in the Android app), then Appearance. Under the pack menu: “The core word list is always included. One added pack can be on at a time.”
 
 Appearance is Auto, Light, or Dark. Auto is the default and follows the device. Light keeps the parchment or the ordinary page. Dark uses Espresso for the core list and Inferno night while Dante is on. The choice is saved with the rest of the settings, including in an exported copy. The browser bar color changes with the look. Right and wrong answers that fill a button use dark ink in a dark look, so the words stay readable.
 
@@ -85,7 +85,7 @@ On a wide screen the layout matches Latin 1400. From 720px the tabs move to a ba
 
 ## Android
 
-The same files can be wrapped as an Android app (`io.github.ericianni.italiano1500`, versionCode 1, versionName `v14-android-1`). The APK is built and signed on the maintainer’s computer. This web release does not build a new APK. Inside the wrapper the service worker is not used, because the pages are already in the app.
+The same files can be wrapped as an Android app (`io.github.ericianni.italiano1500`). The released APK is versionCode 1, versionName `v14-android-1`; the next build is versionCode 2, versionName `v29-android-2`. The APK is built and signed on the maintainer’s computer. This web release does not build a new APK. Inside the wrapper the service worker is not used, because the pages are already in the app. The Android app has no audio: the Audio setting and speaker buttons are hidden there.
 
 ## Intended differences from Latin 1400
 
@@ -95,6 +95,12 @@ The layout, daily counters, Pack menu, Quick quiz, And…? placement, and the 11
 
 **Dante: Inferno.** This is the added pack. It adds Inferno lemmas and names, a reading for each canto with a prose-order line, and a By canto sort. While it is on, the Descent theme is on: parchment, a dark header, a moderate ember glow, and the Inferno tab icons. New Dante words come after the core list. They are not woven into the day’s new words the way Church Latin words are.
 
+**Audio.** Italian has speaker buttons on the web (device voice). Latin has no audio yet; its voice is still being chosen.
+
+**Flashcard time estimate.** “Today’s flashcards · about N min” uses 12 seconds per card in Italian. Latin uses 8 seconds per review and 15 per new word, so the same 10 new words read “about 2 min” here and “about 3 min” in Latin.
+
+**Version line.** Credits end with “Version v29,” the release number that matches the cache name. Latin shows its app version, “Version 3.3.0.”
+
 **Look.** The wordmark stays “Italiano 1500,” in Georgia and green. Both apps have Appearance: Auto, Light, or Dark. The Italian dark looks are Espresso for the core list and Inferno night for Dante. There is no frame around the page. The Dante header is a bar, and its contents sit below the screen’s safe area.
 
 ## Known gaps
@@ -102,11 +108,12 @@ The layout, daily counters, Pack menu, Quick quiz, And…? placement, and the 11
 - The Inferno text is Project Gutenberg eBook #997, public domain in the United States, checked against the standard 4,720-line numbering. It is not Petrocchi’s critical edition.
 - 204 Dante words are marked not in form drills. Those are names, adjectives, and spellings the morphology engine would grade with a modern pattern the line does not use.
 - A few cards still mix two uses. *scorta* is both “escort” and “seen.” *lasso* is both “weary” and “alas.” *latino* also includes the surname Latino. The title Count occurs only twice, so it is not a card. *là ’ve* is *dove*, “where,” and is not a separate card.
+- The Android app has no audio. It needs a native text-to-speech add-on, which is not built.
 - Sentence drills use the Rome-trip lexicon only. They do not draw Dante pack words.
 - Words that occur only once or twice in the Inferno are listed, not taught.
 
 ## Not built yet
 
-- Audio
+- Audio in the Android app
 - Purgatorio and Paradiso
 - A Rome pack

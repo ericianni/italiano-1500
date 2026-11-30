@@ -510,12 +510,12 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(ex.every(w => !coreIt.has(w.it) && !danteIt.has(w.it)), 'excluded: not core and not in the pack');
   // service worker precaches every file the page loads
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  ok(/const CACHE = 'italiano1500-v28'/.test(sw), 'sw: cache name');
+  ok(/const CACHE = 'italiano1500-v29'/.test(sw), 'sw: cache name');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   const ui = fs.readFileSync(path.join(root, 'core/ui.js'), 'utf8');
   const lessons = fs.readFileSync(path.join(root, 'lang/it/lessons.js'), 'utf8');
-  ok(/const VERSION = 'v28'/.test(app), 'app version v28');
+  ok(/const VERSION = 'v29'/.test(app), 'app version v29');
   const packsJs = fs.readFileSync(path.join(root, 'core/packs.js'), 'utf8');
   ok(/Modern Italian \+ Dante: Inferno/.test(packsJs) && /label: 'Modern Italian'/.test(packsJs), 'pack labels');
   ok(/Dante: Inferno adds words from the poem/.test(app), 'how it works names Dante: Inferno');
@@ -556,7 +556,7 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(/The core word list is always included\. One added pack can be on at a time\./.test(about), 'pack helper');
   ok(about.indexOf('id="pack"') < about.indexOf('New words per day') && about.indexOf('New words per day') > 0, 'pack select is first in Settings');
   ok(/Export progress/.test(about) && !/location\.reload/.test(about), 'export label; pack switch does not reload');
-  const aboutOrder = ['>Settings<', 'Your progress', 'How it works', 'Word packs', 'Your privacy', 'Sources &amp; credits'].map(s => about.indexOf(s));
+  const aboutOrder = ['>Settings<', 'Your progress', 'How it works', 'Word packs', 'Sources &amp; credits', 'Your privacy'].map(s => about.indexOf(s));
   ok(/Italiano 1500 has no accounts, ads, or tracking\. Your progress is saved only on this device\. It leaves the device only if you export or share a copy\. The optional feedback form below is run by Google Forms\./.test(about), 'privacy note');
   ok(/Export a copy to back it up or move it to another device\./.test(about) && /Store\.homeTip\(window\.Capacitor\)/.test(about) && /Store\.askPersist\(navigator\)/.test(app) && /accept="\.json,\.txt,application\/json,text\/plain"/.test(about), 'progress card, tip, and persist');
   ok(/appearance: 'auto'/.test(app) && /UI\.seg\('slook', \[\['auto', 'Auto'\], \['light', 'Light'\], \['dark', 'Dark'\]\]/.test(app) && /function applyAppearance\(\)/.test(app) && /classList\.toggle\('dark-inferno'/.test(app) && /classList\.toggle\('dark-espresso'/.test(app), 'appearance setting and dark classes');
@@ -566,8 +566,9 @@ const pending = Packs.load('data/packs/', u => Promise.resolve(JSON.parse(fs.rea
   ok(/html\[data-theme="dark"\]\[data-pack="core"\]\{--bg:#15130f;--card:#201d18;--ink:#eee8de;--muted:#a59b8e;--line:#352f27;--accent:#7cc48a;--accent-ink:#0f1a11;--good:#66bb6a;--bad:#ef6c6c;--hard:#f0a540;--easy:#64a8f0;--soft:#2a261f/.test(css), 'Espresso values stay exact');
   ok(/body\.theme-descent\.dark-inferno\{/.test(css) && /--bg:#120c0a;--card:#1c1410/.test(css) && /html\[data-theme="dark"\] \.opts button\.right/.test(css) && /color:var\(--accent-ink\)/.test(css), 'Inferno night and dark fill-button ink');
   ok(/target="_blank" rel="noopener">Send feedback or report a mistake<\/a>/.test(about) && /https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQLScf3Tjl_imDAjzyN4wqziyCnQGW7e4EgbsVOiY2AWA9qiSMqg\/viewform/.test(about), 'feedback form link');
-  ok(about.indexOf('Your privacy') < about.indexOf('Send feedback') && about.indexOf('Send feedback') < about.indexOf('Sources &amp; credits'), 'feedback link sits under the privacy note');
-  ok(/Free for personal and classroom use\./.test(about) && about.indexOf('Free for personal and classroom use.') < about.indexOf('<b>Word list:</b>'), 'classroom line leads the credits');
+  ok(about.indexOf('Your privacy') < about.indexOf('href="privacy.html">Privacy policy</a>') && about.indexOf('Privacy policy</a>') < about.indexOf('Send feedback') && about.indexOf('Sources &amp; credits') < about.indexOf('Your privacy'), 'privacy policy and feedback links sit under the privacy note, after credits (same order as Latin 1400)');
+  ok(/!window\.Capacitor && typeof speechSynthesis/.test(app) && /\$\{window\.Capacitor \? '' : `<div class="small muted chiph">Audio<\/div>/.test(about), 'Android app hides the Audio setting and speaker buttons');
+  ok(/Free to use and share\./.test(about) && !/classroom use/.test(about) && about.indexOf('<b>Word list:</b>') < about.indexOf('Free to use and share.') && about.indexOf('Free to use and share.') < about.indexOf('Made by Eric Ianni'), 'free-to-share line sits above Made by, as in Latin 1400');
   ok(aboutOrder.every((n, i) => n >= 0 && (i === 0 || n > aboutOrder[i - 1])), 'about section order');
   const quiz = app.slice(app.indexOf('function renderQuiz'), app.indexOf('function renderList'));
   ok(/Quick quiz · 10 questions/.test(quiz) && /Quiz results don’t change your review schedule/.test(quiz) && !/save\(/.test(quiz) && !/SRS\.answer/.test(quiz), 'quick quiz is off the schedule');

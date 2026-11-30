@@ -1423,7 +1423,7 @@
 {"id":"tè","it":"tè","en":"tea","pos":"n","rank":1422,"freq":39.1,"g":"m","inv":1,"pl":"tè"},
 {"id":"gola","it":"gola","en":"throat","pos":"n","rank":1423,"freq":38.9,"g":"f","pl":"gole"},
 {"id":"pane","it":"pane","en":"bread","pos":"n","rank":1424,"freq":38.8,"g":"m","pl":"pani"},
-{"id":"simpatico","it":"simpatico","en":"nice, likeable","pos":"adj","rank":1425,"freq":38.4,"forms":["simpatico","simpatica","simpatici","simpatiche"]},
+{"id":"simpatico","it":"simpatico","en":"nice, likable","pos":"adj","rank":1425,"freq":38.4,"forms":["simpatico","simpatica","simpatici","simpatiche"]},
 {"id":"abbracciare","it":"abbracciare","en":"to hug","pos":"v","rank":1426,"freq":38.2,"conj":"are","aux":"a"},
 {"id":"chilo","it":"chilo","en":"kilo","pos":"n","rank":1427,"freq":38.1,"g":"m","pl":"chili"},
 {"id":"posta","it":"posta","en":"mail; post office","pos":"n","rank":1428,"freq":38,"g":"f","pl":"poste"},

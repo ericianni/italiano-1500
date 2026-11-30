@@ -1,7 +1,7 @@
 // Copy the static PWA into www/ so Capacitor bundles it inside the APK (fully offline from first launch).
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), out = path.join(root, 'www');
-const items = ['index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'sw.js', 'core', 'lang', 'data', 'icons', 'fonts'];
+const items = ['index.html', 'privacy.html', 'style.css', 'app.js', 'manifest.webmanifest', 'sw.js', 'core', 'lang', 'data', 'icons', 'fonts'];
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
 const copied = [];
