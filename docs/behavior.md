@@ -85,7 +85,7 @@ On a wide screen the layout matches Latin 1400. From 720px the tabs move to a ba
 
 ## Android
 
-The same files can be wrapped as an Android app (`io.github.ericianni.italiano1500`). The latest sideload APK is versionCode 2, versionName `v30-android-2` (release v30-android-2, cache v30). The Play Store / next build is versionCode 3, versionName `v30-android-3`. The APK is built and signed on the maintainer’s computer. This web release does not build a new APK. Inside the wrapper the service worker is not used, because the pages are already in the app. The Android app has no audio: the Audio setting and speaker buttons are hidden there.
+The same files can be wrapped as an Android app (`io.github.ericianni.italiano1500`). The already-released sideload APK is versionCode 2, versionName `v30-android-2` (release v30-android-2, cache v30). The Play Store bundle is versionCode 3, versionName `1.0`. About shows Version 1.0, the same number as the Android version name; later releases use 1.1, 1.2, and so on. The Play version code must rise with each Play upload. The service worker cache name (currently italiano1500-v31) is internal and is not shown to users. The APK is built and signed on the maintainer’s computer. This web release does not build a new APK. Inside the wrapper the service worker is not used, because the pages are already in the app. The Android app has no audio: the Audio setting and speaker buttons are hidden there.
 
 ## Intended differences from Latin 1400
 
@@ -98,8 +98,6 @@ The layout, daily counters, Pack menu, Quick quiz, And…? placement, and the 11
 **Audio.** Italian has speaker buttons on the web (device voice). Latin has no audio yet; its voice is still being chosen.
 
 **Flashcard time estimate.** “Today’s flashcards · about N min” uses 12 seconds per card in Italian. Latin uses 8 seconds per review and 15 per new word, so the same 10 new words read “about 2 min” here and “about 3 min” in Latin.
-
-**Version line.** Credits end with “Version v30,” the release number that matches the cache name. Latin shows its app version, “Version 3.3.0.”
 
 **Look.** The wordmark stays “Italiano 1500,” in Georgia and green. Both apps have Appearance: Auto, Light, or Dark. The Italian dark looks are Espresso for the core list and Inferno night for Dante. There is no frame around the page. The Dante header is a bar, and its contents sit below the screen’s safe area.
 

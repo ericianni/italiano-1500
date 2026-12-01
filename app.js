@@ -5,7 +5,7 @@
   const { $, $$, esc, shuffle } = UI;
   const M = window.ItMorph, D = window.ItDrills, LS = window.LESSONS;
   const KEY = 'italiano1500.v1';
-  const VERSION = 'v30';
+  const VERSION = '1.0';
   const store = Store.create(KEY, fix);
   const DAILY_DRILLS = 20, SESSION_MAX = 30, WEAK_N = 12, WEAK_MAX = 0.85;
   const ACC_KEYS = ['à', 'è', 'é', 'ì', 'ò', 'ù', '’'];
@@ -937,7 +937,7 @@
       <p class="small"><b>Word list:</b> frequencies from FrequencyWords by Hermit Dave (OpenSubtitles 2018, CC BY-SA 4.0) and the Leipzig Corpora Collection Italian news 2023–24 (CC BY 4.0). Forms checked with Morph-it! (CC BY-SA 2.0 / LGPL) and English Wiktionary via kaikki.org (CC BY-SA). Glosses written for this app.</p>
       ${(S.packs || []).indexOf('dante') >= 0 ? '<p class="small"><b>Dante: Inferno.</b> Text from Project Gutenberg eBook #997 (public domain in the USA). Lemmas from Morph-it! (CC BY-SA 2.0 / LGPL). Glosses written for this app.</p>' : ''}
       <p class="small">Free to use and share.</p>
-      <p class="small">Made by Eric Ianni. App code: MIT. Word data: CC BY-SA 4.0. Source: github.com/ericianni/italiano-1500. Version ${VERSION}.</p></div>
+      <p class="small muted">Made by Eric Ianni. App code: MIT. Word data: CC BY-SA 4.0. Source: github.com/ericianni/italiano-1500. Version ${VERSION}.</p></div>
       <div class="card"><h2 style="margin-top:0">Your privacy</h2>
       <p class="small">Italiano 1500 has no accounts, ads, or tracking. Your progress is saved only on this device. It leaves the device only if you export or share a copy. The optional feedback form below is run by Google Forms.</p>
       <p class="small"><a href="privacy.html">Privacy policy</a></p>
