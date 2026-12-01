@@ -85,7 +85,7 @@ On a wide screen the layout matches Latin 1400. From 720px the tabs move to a ba
 
 ## Android
 
-The same files can be wrapped as an Android app (`io.github.ericianni.italiano1500`). The released APK is versionCode 2, versionName `v30-android-2` (release v30-android-2, cache v30); the next build needs versionCode 3. The APK is built and signed on the maintainer’s computer. This web release does not build a new APK. Inside the wrapper the service worker is not used, because the pages are already in the app. The Android app has no audio: the Audio setting and speaker buttons are hidden there.
+The same files can be wrapped as an Android app (`io.github.ericianni.italiano1500`). The latest sideload APK is versionCode 2, versionName `v30-android-2` (release v30-android-2, cache v30). The Play Store / next build is versionCode 3, versionName `v30-android-3`. The APK is built and signed on the maintainer’s computer. This web release does not build a new APK. Inside the wrapper the service worker is not used, because the pages are already in the app. The Android app has no audio: the Audio setting and speaker buttons are hidden there.
 
 ## Intended differences from Latin 1400
 

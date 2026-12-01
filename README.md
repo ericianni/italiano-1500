@@ -52,7 +52,7 @@ npm run smoke     # drives every tab in headless Chrome (needs google-chrome)
 
 ## Android app (Capacitor)
 
-The same app is wrapped as a native Android app (`io.github.ericianni.italiano1500`, versionCode 2, versionName `v30-android-2`, release v30-android-2). Web files are bundled into the APK, so it works offline from first launch. The service worker still updates the site at GitHub Pages; inside the app it is not registered.
+The same app is wrapped as a native Android app (`io.github.ericianni.italiano1500`, latest sideload: versionCode 2, versionName `v30-android-2`, release v30-android-2; Play Store / next build: versionCode 3, versionName `v30-android-3`). Web files are bundled into the APK, so it works offline from first launch. The service worker still updates the site at GitHub Pages; inside the app it is not registered.
 
 This is the first Italian APK. It is signed locally with the existing debug keystore on the maintainer’s computer (the same key as the Latin 1400 APKs). No keystore is stored in this repo.
 
